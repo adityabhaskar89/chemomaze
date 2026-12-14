@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Droplet maze designer</title>
+<meta name="claude:search" content="An interactive simulator of a chemotactic oil droplet solving a maze by following a pH gradient from an acid gel. Users set the base fill, acid gel, surfactant pKa or kinetics and sensing noise, watch an animated droplet cross a colored pH field, run 100 droplets, and read the predicted success from a design map. A one-screen lab design tool with sliders on the left and the maze on the right.">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mut:light-dark(#5a6070,#9aa1b0);--car:light-dark(#c1121f,#ff5a63);--pru:light-dark(#0b4f8a,#6fb2ff);--line:light-dark(#d9dce3,#2a2f3a);--card:light-dark(#f4f6f9,#171b23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Literata,Georgia,serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:10px 14px;gap:8px}
+@media(max-width:900px){.app{height:auto}}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+h1{font-size:24px;line-height:1.05;margin:0;font-weight:600}
+.tag{color:var(--mut);font-size:13px;flex:1 1 280px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{min-height:38px;padding:0 14px;font:14px Literata,serif;border-radius:6px;border:1px solid var(--pru);background:var(--pru);color:#fff;cursor:pointer}
+.btns button.alt{background:transparent;color:var(--pru)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:14px;min-height:0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+aside{overflow:auto;min-height:0;padding-right:4px}
+fieldset{border:0;border-top:1px solid var(--line);padding:6px 0 2px;margin:0}
+legend{font-weight:600;font-size:13px;padding:0}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 8px;align-items:center;margin-top:3px}
+.f label{grid-column:1/-1;font-size:12px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--pru);height:26px;margin:0}
+input[type=number],output{width:64px;font:13px Literata,serif;padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+output{border:0}
+.seg{display:flex;gap:4px;margin:4px 0}
+.seg button{flex:1;min-height:32px;font:13px Literata,serif;border:1px solid var(--pru);background:transparent;color:var(--pru);border-radius:5px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pru);color:#fff}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.k{background:var(--card);padding:6px 8px;border-radius:6px}
+.k b{display:block;font-size:20px;line-height:1.1;font-weight:600}
+.k.main b{color:var(--car)}
+.k span{font-size:11px;color:var(--mut);display:block;line-height:1.2}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;font-size:13px;min-height:28px;display:flex;align-items:center}
+details p{margin:4px 0;font-size:12.5px;color:var(--mut)}
+svg{display:block;width:100%}
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:4px}
+#stat{font-size:14px;min-height:20px}
+#stat b{color:var(--car)}
+.cw{min-height:0;display:flex;justify-content:center;align-items:center}
+#mz{height:100%;max-height:100%;max-width:100%;aspect-ratio:1;border-radius:8px;background:var(--card)}
+@media(max-width:900px){#mz{height:auto;width:100%}}
+.lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--mut);justify-content:center}
+.lg i{display:inline-block;width:120px;height:9px;border-radius:5px;background:linear-gradient(90deg,#c1121f,#f4a261,#faf0c8,#bddcf5,#78aadc)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+</style>
+<div class="app">
+<header>
+ <h1>Droplet maze designer</h1>
+ <span class="tag">An oil droplet with 2-hexyldecanoic acid climbs the pH gradient from an acid gel through a KOH-filled maze. Set the chemistry on the left; watch it on the right.</span>
+ <div class="btns"><button type="button" id="go">Release droplet</button><button type="button" id="many" class="alt">Run 100 droplets</button><button type="button" id="nm" class="alt">New maze</button></div>
+</header>
+<main>
+<aside>
+ <div class="out">
+  <div class="k main"><b id="oP">-</b><span>predicted P(shortest route), design map</span></div>
+  <div class="k"><b id="oR">-</b><span>acid-to-base inventory ratio r</span></div>
+  <div class="k"><b id="oV">-</b><span>gel volume for the best r</span></div>
+ </div>
+ <fieldset><legend>Base in the maze</legend>
+  <div class="f"><label for="vbr">KOH volume (µL)</label><input type="range" id="vbr" min="50" max="500" step="10"><input type="number" id="vb" min="10" max="2000" step="10"></div>
+  <div class="f"><label for="pbr">KOH pH</label><input type="range" id="pbr" min="11" max="13" step="0.05"><input type="number" id="pb" min="10" max="14" step="0.05"></div>
+ </fieldset>
+ <fieldset><legend>Acid gel</legend>
+  <div class="f"><label for="vgr">Gel volume (µL)</label><input type="range" id="vgr" min="0.5" max="40" step="0.5"><input type="number" id="vg" min="0.1" max="500" step="0.5"></div>
+  <div class="f"><label for="car">HCl in the gel (mM)</label><input type="range" id="car" min="10" max="200" step="1"><input type="number" id="ca" min="1" max="2000" step="1"></div>
+ </fieldset>
+ <fieldset><legend>Surfactant sensor</legend>
+  <div class="seg" role="group" aria-label="sensor type"><button type="button" id="bEq">Equilibrium (pKa)</button><button type="button" id="bKin">Kinetic (η)</button></div>
+  <div class="f" id="eqBox"><label for="pkr">Apparent pKa of HDA at the interface</label><input type="range" id="pkr" min="5" max="11" step="0.1"><input type="number" id="pk" min="5" max="11" step="0.1"></div>
+  <div class="f" id="kinBox"><label for="etr">η, fraction of HDA deprotonated per flow pass</label><input type="range" id="etr" min="-2.22" max="-1.02" step="0.01"><input type="number" id="et" min="0.006" max="0.096" step="0.001"></div>
+ </fieldset>
+ <fieldset><legend>Sensing noise and animation</legend>
+  <div class="f"><label for="sgr">Relative noise of the sensed signal, σr</label><input type="range" id="sgr" min="-5" max="-1" step="0.05"><output id="sg"></output></div>
+  <div class="f"><label for="spd">Animation speed</label><input type="range" id="spd" min="1" max="10" step="1" value="4"><output id="spo">4</output></div>
+ </fieldset>
+ <details><summary>Design map at this noise</summary><svg id="map" role="img" aria-label="heat map of predicted success"></svg></details>
+ <details><summary>Success against noise</summary><svg id="crv" role="img" aria-label="success against noise"></svg></details>
+ <details><summary>How it works</summary>
+  <p>The gel releases acid that spreads through the channels and is neutralized by the base, so the pH field encodes the distance to the gel along the maze. The droplet's surfactant reads this field through its protonation (equilibrium sensor, set by the pKa) or through how fast hydroxide deprotonates it (kinetic sensor, set by η). At every junction the droplet enters the branch with the strongest sensed signal, blurred by the noise σr.</p>
+  <p>The animation runs the network model on a random 10 × 10 maze for your chemistry. The predicted value at the top is read from the design map of the article (40 mazes × 6 trials per cell); values outside r 0.05-1.5, pKa 5-11, η 0.006-0.096 or σr 10<sup>-5</sup>-10<sup>-1</sup> are clamped to the edge.</p>
+ </details>
+</aside>
+<section class="stage">
+ <div id="stat">Press "Release droplet".</div>
+ <div class="cw"><canvas id="mz" width="760" height="760" aria-label="maze with acid gel, pH field and droplet"></canvas></div>
+ <div class="lg"><span id="lo">pH</span><i></i><span id="hi">pH</span><span><span class="sw" style="background:#c1121f"></span>acid gel</span><span><span class="sw" style="background:#ff8c00;border-radius:50%"></span>droplet and its path</span><span>dashed blue: shortest route</span></div>
+</section>
+</main>
+</div>
+<script>
+{
+const D={"r":[0.05,0.1,0.18,0.25,0.35,0.5,0.7,1.0,1.5],"sig":[1e-05,2.154e-05,4.642e-05,0.0001,0.0002154,0.0004642,0.001,0.002154,0.004642,0.01,0.02154,0.04642,0.1],"eq":{"5":[[0.725,0.721,0.713,0.721,0.713,0.667,0.525,0.354,0.221,0.079,0.05,0.042,0.029],[0.8,0.8,0.792,0.783,0.762,0.779,0.713,0.558,0.362,0.254,0.108,0.029,0.033],[0.875,0.875,0.875,0.871,0.85,0.821,0.8,0.775,0.621,0.421,0.217,0.121,0.058],[0.9,0.9,0.896,0.892,0.879,0.846,0.796,0.771,0.642,0.421,0.283,0.196,0.092],[0.9,0.892,0.879,0.85,0.825,0.758,0.75,0.654,0.613,0.492,0.312,0.163,0.104],[0.925,0.921,0.883,0.804,0.75,0.675,0.629,0.579,0.567,0.458,0.308,0.167,0.129],[0.942,0.904,0.825,0.754,0.658,0.654,0.554,0.479,0.396,0.308,0.292,0.2,0.113],[0.921,0.929,0.787,0.738,0.621,0.529,0.421,0.408,0.346,0.287,0.188,0.146,0.108],[0.938,0.879,0.754,0.662,0.546,0.446,0.404,0.346,0.271,0.237,0.2,0.121,0.113]],"6":[[0.725,0.721,0.713,0.721,0.713,0.667,0.525,0.354,0.221,0.079,0.05,0.042,0.029],[0.8,0.8,0.792,0.783,0.762,0.779,0.713,0.558,0.362,0.254,0.108,0.029,0.033],[0.875,0.875,0.875,0.871,0.85,0.821,0.8,0.775,0.621,0.421,0.217,0.121,0.058],[0.896,0.896,0.879,0.867,0.846,0.821,0.754,0.7,0.583,0.429,0.254,0.192,0.096],[0.871,0.812,0.771,0.738,0.713,0.713,0.688,0.642,0.608,0.433,0.329,0.188,0.117],[0.825,0.771,0.729,0.637,0.637,0.575,0.533,0.517,0.521,0.433,0.283,0.229,0.1],[0.792,0.717,0.588,0.55,0.496,0.463,0.467,0.421,0.388,0.304,0.2,0.217,0.146],[0.742,0.642,0.542,0.483,0.417,0.371,0.338,0.346,0.296,0.263,0.188,0.158,0.079],[0.662,0.542,0.504,0.396,0.35,0.312,0.3,0.267,0.254,0.246,0.183,0.142,0.117]],"7":[[0.725,0.721,0.713,0.721,0.713,0.667,0.525,0.354,0.221,0.079,0.05,0.042,0.029],[0.8,0.8,0.792,0.783,0.762,0.779,0.713,0.558,0.362,0.254,0.108,0.029,0.033],[0.875,0.875,0.875,0.871,0.85,0.821,0.8,0.775,0.621,0.421,0.217,0.121,0.058],[0.863,0.854,0.829,0.825,0.812,0.767,0.75,0.704,0.592,0.429,0.258,0.179,0.062],[0.717,0.7,0.696,0.717,0.704,0.633,0.679,0.608,0.571,0.45,0.362,0.183,0.108],[0.667,0.667,0.596,0.558,0.546,0.567,0.525,0.525,0.45,0.408,0.296,0.192,0.083],[0.583,0.525,0.512,0.429,0.425,0.421,0.446,0.371,0.317,0.312,0.225,0.171,0.1],[0.512,0.446,0.375,0.333,0.308,0.3,0.312,0.275,0.287,0.217,0.175,0.138,0.092],[0.367,0.379,0.325,0.354,0.258,0.283,0.279,0.271,0.292,0.237,0.133,0.133,0.121]],"8":[[0.725,0.721,0.713,0.721,0.713,0.667,0.525,0.354,0.221,0.079,0.05,0.042,0.029],[0.8,0.8,0.792,0.783,0.762,0.779,0.713,0.558,0.362,0.254,0.108,0.029,0.033],[0.875,0.875,0.875,0.871,0.85,0.821,0.8,0.775,0.621,0.421,0.217,0.121,0.058],[0.821,0.792,0.783,0.8,0.775,0.767,0.725,0.7,0.667,0.475,0.275,0.179,0.087],[0.679,0.696,0.704,0.679,0.646,0.633,0.633,0.575,0.579,0.475,0.329,0.171,0.121],[0.6,0.6,0.571,0.529,0.533,0.525,0.529,0.517,0.508,0.438,0.325,0.208,0.079],[0.438,0.446,0.417,0.433,0.425,0.438,0.4,0.35,0.329,0.317,0.233,0.2,0.129],[0.346,0.317,0.292,0.296,0.283,0.329,0.325,0.279,0.292,0.237,0.171,0.142,0.075],[0.271,0.312,0.312,0.325,0.267,0.296,0.258,0.237,0.254,0.221,0.171,0.108,0.083]],"9":[[0.725,0.725,0.721,0.713,0.696,0.662,0.558,0.358,0.208,0.079,0.05,0.05,0.017],[0.8,0.8,0.8,0.783,0.775,0.771,0.717,0.546,0.379,0.25,0.154,0.062,0.033],[0.875,0.875,0.871,0.863,0.854,0.825,0.821,0.742,0.596,0.417,0.212,0.087,0.029],[0.796,0.812,0.812,0.787,0.783,0.767,0.733,0.738,0.6,0.446,0.267,0.171,0.092],[0.637,0.667,0.683,0.637,0.633,0.662,0.642,0.625,0.554,0.467,0.312,0.188,0.092],[0.525,0.562,0.521,0.529,0.537,0.5,0.542,0.492,0.5,0.438,0.325,0.229,0.125],[0.417,0.4,0.417,0.396,0.404,0.433,0.404,0.35,0.358,0.317,0.217,0.192,0.121],[0.296,0.333,0.296,0.312,0.263,0.283,0.312,0.271,0.233,0.217,0.167,0.133,0.079],[0.317,0.304,0.3,0.312,0.296,0.283,0.237,0.25,0.271,0.242,0.171,0.125,0.083]],"10":[[0.725,0.725,0.708,0.7,0.7,0.625,0.537,0.412,0.2,0.104,0.079,0.033,0.029],[0.8,0.8,0.792,0.792,0.783,0.742,0.725,0.608,0.4,0.246,0.092,0.075,0.037],[0.875,0.875,0.875,0.867,0.85,0.838,0.808,0.7,0.558,0.4,0.212,0.1,0.025],[0.8,0.787,0.804,0.775,0.767,0.787,0.733,0.729,0.613,0.458,0.296,0.125,0.087],[0.637,0.617,0.642,0.658,0.617,0.662,0.613,0.6,0.517,0.429,0.329,0.192,0.104],[0.562,0.542,0.537,0.512,0.546,0.508,0.517,0.542,0.487,0.438,0.275,0.204,0.117],[0.392,0.4,0.388,0.388,0.438,0.425,0.396,0.375,0.354,0.354,0.217,0.163,0.104],[0.3,0.287,0.296,0.321,0.263,0.329,0.333,0.3,0.212,0.229,0.196,0.121,0.1],[0.263,0.3,0.279,0.271,0.304,0.275,0.271,0.242,0.267,0.229,0.154,0.138,0.096]],"11":[[0.725,0.725,0.725,0.708,0.662,0.671,0.458,0.312,0.204,0.087,0.058,0.025,0.017],[0.8,0.8,0.8,0.783,0.775,0.742,0.642,0.529,0.383,0.2,0.121,0.071,0.05],[0.875,0.875,0.871,0.867,0.838,0.825,0.821,0.729,0.6,0.379,0.196,0.104,0.046],[0.804,0.779,0.792,0.8,0.779,0.758,0.754,0.721,0.629,0.467,0.296,0.113,0.067],[0.654,0.637,0.662,0.658,0.658,0.642,0.608,0.596,0.483,0.438,0.304,0.183,0.092],[0.529,0.512,0.537,0.554,0.5,0.521,0.567,0.529,0.463,0.379,0.308,0.179,0.125],[0.388,0.425,0.392,0.371,0.408,0.404,0.35,0.338,0.383,0.287,0.237,0.196,0.121],[0.267,0.312,0.325,0.308,0.338,0.275,0.275,0.296,0.237,0.242,0.225,0.133,0.113],[0.25,0.283,0.321,0.312,0.271,0.25,0.287,0.287,0.225,0.225,0.163,0.142,0.121]]},"kin":{"0.006":[[0.404,0.192,0.1,0.075,0.046,0.042,0.025,0.021,0.029,0.021,0.013,0.021,0.025],[0.6,0.483,0.242,0.108,0.083,0.021,0.037,0.029,0.025,0.004,0.013,0.025,0.017],[0.779,0.571,0.367,0.237,0.113,0.075,0.042,0.017,0.017,0.037,0.013,0.017,0.017],[0.733,0.637,0.487,0.263,0.104,0.058,0.037,0.025,0.033,0.021,0.033,0.037,0.033],[0.617,0.592,0.475,0.296,0.133,0.1,0.037,0.042,0.037,0.033,0.033,0.029,0.017],[0.562,0.479,0.392,0.312,0.163,0.092,0.042,0.025,0.029,0.021,0.029,0.025,0.021],[0.388,0.383,0.312,0.229,0.142,0.104,0.033,0.013,0.017,0.029,0.013,0.017,0.017],[0.296,0.279,0.246,0.175,0.121,0.071,0.054,0.046,0.033,0.017,0.025,0.008,0.021],[0.292,0.233,0.212,0.192,0.138,0.083,0.05,0.033,0.025,0.008,0.013,0.025,0.021]],"0.012":[[0.567,0.417,0.254,0.129,0.067,0.037,0.037,0.021,0.025,0.021,0.013,0.033,0.017],[0.704,0.579,0.396,0.237,0.113,0.071,0.029,0.021,0.021,0.029,0.017,0.008,0.025],[0.804,0.729,0.562,0.358,0.183,0.087,0.029,0.037,0.017,0.013,0.017,0.025,0.004],[0.742,0.717,0.608,0.442,0.267,0.108,0.042,0.033,0.021,0.021,0.033,0.025,0.021],[0.65,0.621,0.55,0.438,0.254,0.117,0.071,0.029,0.033,0.037,0.021,0.017,0.017],[0.554,0.525,0.512,0.388,0.317,0.167,0.067,0.054,0.037,0.029,0.021,0.021,0.025],[0.396,0.338,0.338,0.308,0.237,0.146,0.092,0.046,0.029,0.033,0.021,0.017,0.025],[0.287,0.279,0.267,0.212,0.179,0.133,0.096,0.062,0.037,0.021,0.025,0.025,0.008],[0.263,0.317,0.254,0.229,0.208,0.129,0.067,0.042,0.021,0.017,0.021,0.021,0.008]],"0.024":[[0.642,0.562,0.354,0.221,0.138,0.071,0.029,0.029,0.029,0.033,0.025,0.021,0.025],[0.762,0.7,0.613,0.379,0.221,0.092,0.05,0.029,0.033,0.021,0.008,0.008,0.021],[0.821,0.808,0.738,0.579,0.388,0.25,0.092,0.05,0.013,0.033,0.021,0.029,0.042],[0.779,0.733,0.713,0.579,0.425,0.217,0.075,0.071,0.037,0.013,0.029,0.025,0.017],[0.646,0.629,0.592,0.525,0.417,0.304,0.129,0.05,0.042,0.046,0.025,0.025,0.033],[0.575,0.588,0.533,0.442,0.396,0.292,0.158,0.067,0.042,0.046,0.05,0.029,0.029],[0.421,0.4,0.371,0.325,0.338,0.254,0.138,0.062,0.042,0.017,0.021,0.025,0.008],[0.304,0.287,0.3,0.246,0.221,0.196,0.104,0.075,0.062,0.025,0.025,0.021,0.025],[0.275,0.292,0.275,0.283,0.192,0.179,0.15,0.075,0.046,0.025,0.025,0.037,0.021]],"0.048":[[0.696,0.646,0.592,0.408,0.233,0.117,0.042,0.05,0.004,0.033,0.029,0.021,0.037],[0.75,0.775,0.683,0.617,0.408,0.196,0.079,0.046,0.025,0.046,0.025,0.017,0.029],[0.838,0.842,0.812,0.75,0.521,0.35,0.167,0.075,0.042,0.017,0.017,0.033,0.029],[0.792,0.771,0.758,0.7,0.608,0.379,0.208,0.087,0.058,0.042,0.021,0.008,0.021],[0.688,0.617,0.65,0.617,0.558,0.371,0.237,0.125,0.05,0.017,0.008,0.021,0.021],[0.592,0.533,0.521,0.521,0.479,0.342,0.271,0.133,0.058,0.05,0.033,0.037,0.021],[0.404,0.408,0.392,0.392,0.371,0.279,0.271,0.158,0.071,0.037,0.025,0.042,0.029],[0.279,0.312,0.287,0.271,0.287,0.246,0.171,0.104,0.067,0.058,0.054,0.033,0.021],[0.254,0.292,0.287,0.263,0.258,0.167,0.154,0.083,0.092,0.037,0.042,0.025,0.021]],"0.096":[[0.708,0.688,0.621,0.533,0.371,0.204,0.121,0.025,0.021,0.042,0.017,0.013,0.033],[0.796,0.792,0.725,0.7,0.562,0.346,0.179,0.075,0.025,0.042,0.013,0.013,0.008],[0.871,0.846,0.829,0.838,0.692,0.55,0.3,0.167,0.104,0.054,0.037,0.013,0.017],[0.787,0.758,0.787,0.725,0.725,0.613,0.383,0.2,0.104,0.046,0.029,0.021,0.017],[0.654,0.679,0.625,0.633,0.604,0.542,0.4,0.217,0.129,0.054,0.046,0.025,0.008],[0.571,0.546,0.525,0.537,0.504,0.475,0.371,0.225,0.138,0.087,0.025,0.037,0.017],[0.4,0.392,0.408,0.392,0.396,0.342,0.246,0.217,0.125,0.087,0.029,0.037,0.029],[0.292,0.317,0.279,0.312,0.283,0.237,0.263,0.175,0.129,0.058,0.062,0.025,0.025],[0.292,0.3,0.283,0.237,0.212,0.263,0.2,0.175,0.117,0.075,0.025,0.05,0.033]]}};
+const $=id=>document.getElementById(id);
+const S={vb:220,pb:12.0,vg:10,ca:63,mode:'eq',pk:9,et:0.024,ls:-2.34};
+try{Object.assign(S,JSON.parse(localStorage.getItem('dmd')||'{}'))}catch(e){}
+const lr=D.r.map(Math.log), lsg=D.sig.map(Math.log);
+const pks=Object.keys(D.eq).map(Number), ets=Object.keys(D.kin).map(Number), let_=ets.map(Math.log);
+function frac(a,x){if(x<=a[0])return[0,0];const n=a.length;if(x>=a[n-1])return[n-2,1];let i=0;while(a[i+1]<x)i++;return[i,(x-a[i])/(a[i+1]-a[i])]}
+function iT(t,r,s){const[a,fa]=frac(lr,Math.log(r)),[b,fb]=frac(lsg,Math.log(s));const v=(i,j)=>t[i][j];return (1-fa)*((1-fb)*v(a,b)+fb*v(a,b+1))+fa*((1-fb)*v(a+1,b)+fb*v(a+1,b+1))}
+function P(r,s,pk,et){pk=pk??S.pk;et=et??S.et;if(S.mode==='eq'){const[k,f]=frac(pks,pk);return(1-f)*iT(D.eq[pks[k]],r,s)+f*iT(D.eq[pks[k+1]],r,s)}const[k,f]=frac(let_,Math.log(et));return(1-f)*iT(D.kin[ets[k]],r,s)+f*iT(D.kin[ets[k+1]],r,s)}
+const ratio=()=>(S.ca*S.vg)/(Math.pow(10,S.pb-14)*1e3*S.vb);
+const sig=()=>Math.pow(10,S.ls);
+const clampR=r=>Math.max(0.05,Math.min(1.5,r));
+function hcol(p){const t=Math.max(0,Math.min(1,p));const a=[247,251,255],b=[11,79,138];return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`}
+function drawMap(){const svg=$('map');if(!svg.clientWidth)return;const W=svg.clientWidth,H=Math.round(W*0.62),ml=34,mb=30,mt=4,mr=4;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ const ys=S.mode==='eq'?pks:ets,nx=D.r.length,ny=ys.length,cw=(W-ml-mr)/nx,ch=(H-mt-mb)/ny,s=sig();let g='';
+ ys.forEach((y,j)=>D.r.forEach((r,i)=>{const p=S.mode==='eq'?P(r,s,y):P(r,s,null,y);g+=`<rect x="${ml+i*cw}" y="${mt+(ny-1-j)*ch}" width="${cw+0.5}" height="${ch+0.5}" fill="${hcol(p)}"/><text x="${ml+(i+0.5)*cw}" y="${mt+(ny-1-j+0.62)*ch}" font-size="8" text-anchor="middle" fill="${p>0.55?'#fff':'#10131a'}">${p.toFixed(2).slice(1)}</text>`}));
+ D.r.forEach((r,i)=>{if(i%2===0)g+=`<text x="${ml+(i+0.5)*cw}" y="${H-mb+11}" font-size="9" text-anchor="middle" fill="currentColor">${r}</text>`});
+ ys.forEach((y,j)=>g+=`<text x="${ml-3}" y="${mt+(ny-1-j+0.62)*ch}" font-size="9" text-anchor="end" fill="currentColor">${y}</text>`);
+ g+=`<text x="${(ml+W)/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="currentColor">acid-to-base inventory ratio, r</text><text transform="translate(9,${(mt+H-mb)/2}) rotate(-90)" font-size="10" text-anchor="middle" fill="currentColor">${S.mode==='eq'?'pKa':'η'}</text>`;
+ const[a,fa]=frac(lr,Math.log(clampR(ratio())));const xr=ml+(a+fa+0.5)*cw;const yv=S.mode==='eq'?frac(pks,S.pk):frac(let_,Math.log(S.et));const yr=mt+(ny-1-(yv[0]+yv[1])+0.5)*ch;
+ g+=`<circle cx="${xr}" cy="${yr}" r="7" fill="none" stroke="#c1121f" stroke-width="2.5"/>`;svg.innerHTML=g;svg.style.color='var(--ink)'}
+function drawCrv(){const svg=$('crv');if(!svg.clientWidth)return;const W=svg.clientWidth,H=Math.round(W*0.45),ml=30,mb=28,mt=6,mr=6;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ const r=clampR(ratio()),x=v=>ml+(v+5)/4*(W-ml-mr),y=p=>mt+(1-p)*(H-mt-mb);let pts=[];for(let v=-5;v<=-1.0001;v+=0.05)pts.push(`${x(v).toFixed(1)},${y(P(r,Math.pow(10,v))).toFixed(1)}`);
+ let g=`<line x1="${ml}" y1="${y(0)}" x2="${W-mr}" y2="${y(0)}" stroke="var(--line)"/><line x1="${ml}" y1="${y(1)}" x2="${W-mr}" y2="${y(1)}" stroke="var(--line)"/>`;
+ [-5,-4,-3,-2,-1].forEach(v=>g+=`<text x="${x(v)}" y="${H-mb+11}" font-size="9" text-anchor="middle" fill="currentColor">1e${v}</text>`);
+ [0,0.5,1].forEach(p=>g+=`<text x="${ml-3}" y="${y(p)+3}" font-size="9" text-anchor="end" fill="currentColor">${p}</text>`);
+ g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--pru)" stroke-width="2"/><line x1="${x(S.ls)}" y1="${y(0)}" x2="${x(S.ls)}" y2="${y(1)}" stroke="#c1121f" stroke-dasharray="4 3"/>`;
+ g+=`<text x="${(ml+W)/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="currentColor">relative sensing noise, σr</text><text transform="translate(9,${(mt+H-mb)/2}) rotate(-90)" font-size="10" text-anchor="middle" fill="currentColor">P(shortest)</text>`;
+ svg.innerHTML=g;svg.style.color='var(--ink)'}
+/* ---------- maze simulation ---------- */
+const NZ=10,US=0.063,UB=-0.010,KW=1e-14;
+let rngS=12345;const rnd=()=>{rngS=(rngS*1664525+1013904223)>>>0;return rngS/4294967296};
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+let adj=[],route=[],dist=[],frames=[];const T0=NZ*NZ,TMAX=T0+6*NZ*NZ;
+function makeMaze(){const N=NZ*NZ;adj=Array.from({length:N},()=>[]);const seen=new Array(N).fill(false),st=[0];seen[0]=true;
+ const nb=i=>{const r=Math.floor(i/NZ),c=i%NZ,o=[];if(r>0)o.push(i-NZ);if(r<NZ-1)o.push(i+NZ);if(c>0)o.push(i-1);if(c<NZ-1)o.push(i+1);return o};
+ while(st.length){const i=st[st.length-1];const f=nb(i).filter(j=>!seen[j]);if(!f.length){st.pop();continue}const j=f[Math.floor(rnd()*f.length)];adj[i].push(j);adj[j].push(i);seen[j]=true;st.push(j)}
+ for(let i=0;i<N;i++)for(const j of nb(i))if(j>i&&!adj[i].includes(j)&&rnd()<0.08){adj[i].push(j);adj[j].push(i)}
+ dist=new Array(N).fill(-1);dist[0]=0;const q=[0];while(q.length){const i=q.shift();for(const j of adj[i])if(dist[j]<0){dist[j]=dist[i]+1;q.push(j)}}
+ route=[N-1];while(route[route.length-1]!==0){const i=route[route.length-1];route.push(adj[i].reduce((a,b)=>dist[b]<dist[a]?b:a))}}
+function pHof(u){const h=u>=0?0.5*(u+Math.sqrt(u*u+4*KW)):2*KW/(-u+Math.sqrt(u*u+4*KW));return -Math.log10(h)}
+function sense(u){const pH=pHof(u);if(S.mode==='eq')return -Math.log(1+Math.pow(10,pH-S.pk));return -S.et*Math.pow(10,pH-14)/0.010}
+function buildField(){const N=NZ*NZ,r=Math.max(0.01,ratio()),Cg=r*(N-1)*Math.abs(UB)/US;let u=new Float64Array(N).fill(UB);u[0]=US;frames=[];const dt=0.2;
+ for(let t=0;t<=TMAX;t++){frames.push(Float64Array.from(u));for(let k=0;k<5;k++){const du=new Float64Array(N);for(let i=0;i<N;i++)for(const j of adj[i])du[i]+=u[j]-u[i];for(let i=0;i<N;i++)u[i]+=dt*du[i]/(i===0?Cg:1)}}}
+function walk(){const N=NZ*NZ,s=sig();let i=N-1,prev=-1,path=[i],t=T0;
+ while(i!==0&&t<TMAX){const fw=adj[i].filter(j=>j!==prev);const opts=fw.length?fw:[prev];let best=opts[0],bv=-1e9;
+  for(const j of opts){const v=sense(frames[t][j])+s*gauss();if(v>bv){bv=v;best=j}}prev=i;i=best;path.push(i);t++}return path}
+const isOpt=p=>p.length===route.length&&p.every((x,k)=>x===route[k]);
+const cv=$('mz'),cx=cv.getContext('2d');let PLO=1,PHI=12;
+function pcol(pH){const t=Math.max(0,Math.min(1,(pH-PLO)/Math.max(0.05,PHI-PLO)));const st=[[193,18,31],[244,162,97],[250,240,200],[189,220,245],[120,170,220]];const x=t*4,k=Math.min(3,Math.floor(x)),f=x-k;return `rgb(${st[k].map((v,m)=>Math.round(v+(st[k+1][m]-v)*f)).join(',')})`}
+function draw(t,path,upto){const W=cv.width,c=W/NZ;cx.clearRect(0,0,W,W);const u=frames[Math.min(t,frames.length-1)];
+ let lo=14,hi=0;for(let i=1;i<NZ*NZ;i++){const p=pHof(u[i]);if(p<lo)lo=p;if(p>hi)hi=p}PLO=lo;PHI=Math.max(hi,lo+0.05);$('lo').textContent='pH '+PLO.toFixed(1);$('hi').textContent='pH '+PHI.toFixed(1);
+ for(let i=0;i<NZ*NZ;i++){const r=Math.floor(i/NZ),q=i%NZ;cx.fillStyle=pcol(pHof(u[i]));cx.fillRect(q*c,r*c,c+0.5,c+0.5)}
+ const ctr=i=>[(i%NZ+0.5)*c,(Math.floor(i/NZ)+0.5)*c];
+ cx.setLineDash([7,6]);cx.lineWidth=2.5;cx.strokeStyle='rgba(11,79,138,0.95)';cx.beginPath();route.forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();cx.setLineDash([]);
+ cx.strokeStyle='#10131a';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();
+ for(let i=0;i<NZ*NZ;i++){const r=Math.floor(i/NZ),q=i%NZ;if(q<NZ-1&&!adj[i].includes(i+1)){cx.moveTo((q+1)*c,r*c);cx.lineTo((q+1)*c,(r+1)*c)}if(r<NZ-1&&!adj[i].includes(i+NZ)){cx.moveTo(q*c,(r+1)*c);cx.lineTo((q+1)*c,(r+1)*c)}}
+ cx.rect(0,0,W,W);cx.stroke();
+ cx.fillStyle='#c1121f';cx.fillRect(c*0.18,c*0.18,c*0.64,c*0.64);cx.fillStyle='#fff';cx.font='bold 17px Literata,serif';cx.textAlign='center';cx.fillText('gel',c*0.5,c*0.56);
+ if(path){cx.strokeStyle='#ff8c00';cx.lineWidth=5;cx.beginPath();path.slice(0,upto+1).forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
+  const[x,y]=ctr(path[Math.min(upto,path.length-1)]);cx.fillStyle='#ff8c00';cx.beginPath();cx.arc(x,y,c*0.28,0,7);cx.fill();cx.strokeStyle='#7a3b00';cx.lineWidth=2;cx.stroke()}
+ else{const[x,y]=ctr(NZ*NZ-1);cx.fillStyle='#ff8c00';cx.beginPath();cx.arc(x,y,c*0.28,0,7);cx.fill();cx.strokeStyle='#7a3b00';cx.lineWidth=2;cx.stroke()}}
+let anim=null;
+function release(){if(anim)cancelAnimationFrame(anim);const p=walk();let k=0,acc=0;
+ const step=()=>{acc+=+$('spd').value/10;while(acc>=1&&k<p.length-1){k++;acc-=1}draw(T0+k,p,k);
+  if(k<p.length-1)anim=requestAnimationFrame(step);else{const ok=p[p.length-1]===0;$('stat').innerHTML=ok?(isOpt(p)?`<b>Shortest route found</b> in ${p.length-1} moves.`:`Reached the gel in ${p.length-1} moves; the shortest route is ${route.length-1}.`):`Lost: the droplet did not reach the gel in time.`}};
+ $('stat').textContent='Droplet moving...';step()}
+function many(){let o=0,r=0;for(let k=0;k<100;k++){const p=walk();if(p[p.length-1]===0)r++;if(isOpt(p))o++}
+ $('stat').innerHTML=`In this maze <b>${o} of 100</b> droplets took the shortest route; ${r} reached the gel.`;draw(T0,null,0)}
+function resetSim(){if(anim)cancelAnimationFrame(anim);buildField();draw(T0,null,0);$('stat').textContent='Press "Release droplet". The droplet starts in the bottom-right corner.'}
+let simT=null;
+function update(){const r=ratio(),s=sig(),rc=clampR(r);
+ $('oP').textContent=P(rc,s).toFixed(2);$('oR').textContent=r<0.1?r.toFixed(3):r.toFixed(2);
+ let best=0,bp=-1;for(let k=0;k<=60;k++){const rr=Math.exp(Math.log(0.05)+k/60*Math.log(30));const p=P(rr,s);if(p>bp+1e-9){bp=p;best=rr}}
+ const vg=best*Math.pow(10,S.pb-14)*1e3*S.vb/S.ca;$('oV').textContent=(vg<10?vg.toFixed(1):vg.toFixed(0))+' µL';
+ $('sg').textContent=s.toExponential(1);$('spo').textContent=$('spd').value;
+ $('bEq').setAttribute('aria-pressed',S.mode==='eq');$('bKin').setAttribute('aria-pressed',S.mode==='kin');$('eqBox').hidden=S.mode!=='eq';$('kinBox').hidden=S.mode!=='kin';
+ drawMap();drawCrv();clearTimeout(simT);simT=setTimeout(resetSim,200);try{localStorage.setItem('dmd',JSON.stringify(S))}catch(e){}}
+const pairs=[['vb','vbr',v=>v,v=>v],['pb','pbr',v=>v,v=>v],['vg','vgr',v=>v,v=>v],['ca','car',v=>v,v=>v],['pk','pkr',v=>v,v=>v],['et','etr',v=>Math.pow(10,v),v=>Math.log10(v)]];
+pairs.forEach(([n,rg,fR,tR])=>{const a=$(n),b=$(rg);a.value=S[n];b.value=tR(S[n]);
+ b.addEventListener('input',()=>{S[n]=+fR(+b.value);a.value=n==='et'?S[n].toFixed(3):S[n];update()});
+ a.addEventListener('input',()=>{const v=+a.value;if(isFinite(v)&&v>0){S[n]=v;b.value=tR(v);update()}})});
+$('sgr').value=S.ls;$('sgr').addEventListener('input',e=>{S.ls=+e.target.value;update()});
+$('spd').addEventListener('input',()=>$('spo').textContent=$('spd').value);
+$('bEq').addEventListener('click',()=>{S.mode='eq';update()});$('bKin').addEventListener('click',()=>{S.mode='kin';update()});
+$('go').addEventListener('click',release);$('many').addEventListener('click',many);$('nm').addEventListener('click',()=>{makeMaze();resetSim()});
+document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{drawMap();drawCrv()}));
+const ro=new ResizeObserver(()=>{drawMap();drawCrv()});ro.observe(document.querySelector('aside'));
+makeMaze();update();
+}
+</script></body></html>

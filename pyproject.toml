@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chemomaze"
+version = "1.0.0"
+description = "Information-theoretic analysis and simulation of maze solving by chemotactic droplets"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Arindam Kushagra"}, {name = "Aditya Bhaskar"}]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "scipy>=1.8", "matplotlib>=3.5", "networkx>=2.6", "scikit-image>=0.19"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

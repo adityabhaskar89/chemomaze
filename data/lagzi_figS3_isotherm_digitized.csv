@@ -1,0 +1,8 @@
+# Surface-tension drop vs HDA concentration, digitized from Lagzi et al., J. Am. Chem. Soc. 2010, 132, 1198 (SI, Fig. S3)
+c_HDA_mM,surface_tension_drop_mN_per_m
+0.005,1.1
+0.087,14.9
+0.14,20.0
+0.31,25.2
+0.69,32.9
+1.18,36.3

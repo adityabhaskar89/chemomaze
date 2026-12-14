@@ -1,0 +1,11 @@
+{
+  "title": "chemomaze: simulation code for the information-theoretic analysis of maze solving by chemotactic droplets",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Kushagra, Arindam", "affiliation": "BITS Pilani, Hyderabad Campus"},
+    {"name": "Bhaskar, Aditya", "affiliation": "BITS Pilani, Pilani Campus"}
+  ],
+  "keywords": ["chemotaxis", "self-propelled droplets", "maze solving", "information theory", "reaction-diffusion", "Marangoni"],
+  "description": "Python package and scripts that reproduce every simulation, table and figure of the article and its electronic supplementary information."
+}

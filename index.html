@@ -1,99 +1,180 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Droplet maze designer</title>
-<meta name="claude:search" content="An interactive simulator of a chemotactic oil droplet solving a maze by following a pH gradient from an acid gel. Users set the base fill, acid gel, surfactant pKa or kinetics and sensing noise, watch an animated droplet cross a colored pH field, run 100 droplets, and read the predicted success from a design map. A one-screen lab design tool with sliders on the left and the maze on the right.">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<title>Droplet Maze Designer | Aditya Bhaskar</title>
+<meta name="author" content="Aditya Bhaskar">
+<meta name="claude:search" content="Droplet Maze Designer by Aditya Bhaskar: an interactive simulator of a chemotactic oil droplet solving a maze by following a pH gradient from an acid gel. Set the base fill, acid gel, surfactant sensor and sensing noise; watch the droplet in the maze, run 100 droplets, and read the predicted success from a large design map and a success-against-noise curve.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mut:light-dark(#5a6070,#9aa1b0);--car:light-dark(#c1121f,#ff5a63);--pru:light-dark(#0b4f8a,#6fb2ff);--line:light-dark(#d9dce3,#2a2f3a);--card:light-dark(#f4f6f9,#171b23)}
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f5,#0b0e13);--panel:light-dark(#ffffff,#141922);--ink:light-dark(#0f1726,#e7ebf2);--mut:light-dark(#566176,#97a1b3);
+--line:light-dark(#dde2ea,#262d3a);--soft:light-dark(#f4f6fa,#1a202b);--pru:light-dark(#0b4f8a,#6fb2ff);--pru2:light-dark(#0a3f6f,#9ccaff);--car:light-dark(#c1121f,#ff6b73);--ok:light-dark(#11734b,#4fd19a);--warn:light-dark(#a15c00,#ffb85c);--onpru:light-dark(#fff,#06121f);
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Literata,Georgia,serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:10px 14px;gap:8px}
-@media(max-width:900px){.app{height:auto}}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-h1{font-size:24px;line-height:1.05;margin:0;font-weight:600}
-.tag{color:var(--mut);font-size:13px;flex:1 1 280px}
-.btns{display:flex;gap:6px;flex-wrap:wrap}
-.btns button{min-height:38px;padding:0 14px;font:14px Literata,serif;border-radius:6px;border:1px solid var(--pru);background:var(--pru);color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:12px 16px 14px;gap:12px}
+
+/* header */
+header{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand svg{flex:none;width:46px;height:46px}
+.brand h1{margin:0;font-size:22px;line-height:1.1;font-weight:700;letter-spacing:-0.01em}
+.brand small{display:block;font-size:13px;color:var(--mut);font-weight:500;letter-spacing:0.02em}
+.brand small b{color:var(--pru);font-weight:600}
+.tag{flex:1 1 320px;color:var(--mut);font-size:14px;max-width:62ch}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.btns button{min-height:44px;padding:0 18px;font:600 15px var(--sans);border-radius:10px;border:1.5px solid var(--pru);background:var(--pru);color:var(--onpru);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .08s,background .15s}
+.btns button:hover{background:var(--pru2)}
+.btns button:active{transform:translateY(1px)}
 .btns button.alt{background:transparent;color:var(--pru)}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--car);outline-offset:2px}
-main{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:14px;min-height:0}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-aside{overflow:auto;min-height:0;padding-right:4px}
-fieldset{border:0;border-top:1px solid var(--line);padding:6px 0 2px;margin:0}
-legend{font-weight:600;font-size:13px;padding:0}
-.f{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 8px;align-items:center;margin-top:3px}
-.f label{grid-column:1/-1;font-size:12px;color:var(--mut)}
-input[type=range]{width:100%;accent-color:var(--pru);height:26px;margin:0}
-input[type=number],output{width:64px;font:13px Literata,serif;padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
-output{border:0}
-.seg{display:flex;gap:4px;margin:4px 0}
-.seg button{flex:1;min-height:32px;font:13px Literata,serif;border:1px solid var(--pru);background:transparent;color:var(--pru);border-radius:5px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--pru);color:#fff}
-.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
-.k{background:var(--card);padding:6px 8px;border-radius:6px}
-.k b{display:block;font-size:20px;line-height:1.1;font-weight:600}
-.k.main b{color:var(--car)}
-.k span{font-size:11px;color:var(--mut);display:block;line-height:1.2}
-details{border-top:1px solid var(--line);padding:4px 0}
-summary{cursor:pointer;font-weight:600;font-size:13px;min-height:28px;display:flex;align-items:center}
-details p{margin:4px 0;font-size:12.5px;color:var(--mut)}
-svg{display:block;width:100%}
-.stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:4px}
-#stat{font-size:14px;min-height:20px}
+.btns button.alt:hover{background:var(--soft)}
+.btns svg{width:16px;height:16px}
+
+/* body */
+main{display:grid;grid-template-columns:minmax(360px,31%) minmax(0,1fr);gap:12px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:0}
+
+/* controls */
+.controls{display:flex;flex-direction:column;padding:14px 18px;overflow:auto}
+.controls>h2,.ph h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-0.005em}
+.controls>p.sub,.ph p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.groups{display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:10px;margin-top:10px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:10px}
+legend{font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--pru);padding:0 0 2px;float:left;width:100%}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:3px 12px;align-items:center}
+.f label{font-size:15px;font-weight:600;grid-column:1/2}
+.f .num{grid-column:2/3;grid-row:1/3;align-self:center}
+.f input[type=range]{grid-column:1/2}
+.f .hint{grid-column:1/-1;font-size:12.5px;color:var(--mut);line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--pru);height:24px;margin:0;cursor:pointer}
+input[type=number],output.num{width:92px;font:600 15px var(--mono);padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);text-align:right}
+output.num{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--pru);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;font:600 14px var(--sans);border:0;background:transparent;color:var(--pru);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pru);color:var(--onpru)}
+.seghint{font-size:12.5px;color:var(--mut);margin:-4px 0 0}
+
+/* quadrant grid */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0}
+.panel{display:flex;flex-direction:column;padding:12px 16px 12px;overflow:hidden}
+.ph{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.ph>div{flex:1}
+.plot{position:relative;flex:1;min-height:0}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:var(--sans);overflow:visible}
+.keyrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.keyrow .sw{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}
+.keyrow .sw.dash{border-top-style:dashed}
+.keyrow .bx{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+
+/* maze */
+#stat{font-size:13.5px;min-height:20px;color:var(--ink);background:var(--soft);border-radius:8px;padding:5px 10px;margin-bottom:6px}
 #stat b{color:var(--car)}
-.cw{min-height:0;display:flex;justify-content:center;align-items:center}
-#mz{height:100%;max-height:100%;max-width:100%;aspect-ratio:1;border-radius:8px;background:var(--card)}
-@media(max-width:900px){#mz{height:auto;width:100%}}
-.lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--mut);justify-content:center}
-.lg i{display:inline-block;width:120px;height:9px;border-radius:5px;background:linear-gradient(90deg,#c1121f,#f4a261,#faf0c8,#bddcf5,#78aadc)}
-.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
-</style>
+.cw{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+#mz{height:100%;max-width:100%;aspect-ratio:1;border-radius:8px;display:block}
+.pbar{display:inline-block;width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,#c1121f,#f4a261,#faf0c8,#bddcf5,#78aadc);vertical-align:-1px;margin:0 6px}
+
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--soft);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.kpi .v{font:600 30px/1.05 var(--mono);letter-spacing:-0.02em}
+.kpi.main .v{color:var(--car)}
+.kpi .l{font-size:13px;font-weight:600;margin-top:4px}
+.kpi .d{font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:6px;letter-spacing:0.02em}
+.chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chip.lo,.chip.hi{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.how{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow:auto}
+.how li{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:13px;line-height:1.4;color:var(--ink)}
+.how li span{width:24px;height:24px;border-radius:50%;background:var(--pru);color:var(--onpru);font:600 12px var(--mono);display:grid;place-items:center}
+.how li em{font-style:normal;color:var(--mut)}
+.credit{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:12px;color:var(--mut)}
+.credit b{color:var(--ink);font-weight:600}
+.credit a{color:var(--pru)}
+
+@media(max-width:899px){.app{height:auto}main{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.panel{min-height:420px}.kpi .v{font-size:22px}.controls{overflow:visible}}
+</style></head><body>
 <div class="app">
 <header>
- <h1>Droplet maze designer</h1>
- <span class="tag">An oil droplet with 2-hexyldecanoic acid climbs the pH gradient from an acid gel through a KOH-filled maze. Set the chemistry on the left; watch it on the right.</span>
- <div class="btns"><button type="button" id="go">Release droplet</button><button type="button" id="many" class="alt">Run 100 droplets</button><button type="button" id="nm" class="alt">New maze</button></div>
+ <a class="brand" href="https://github.com/adityabhaskar89/chemomaze" aria-label="Droplet Maze Designer, designed by Aditya Bhaskar">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b4f8a"/><stop offset="1" stop-color="#062a4a"/></linearGradient></defs>
+   <rect x="1" y="1" width="46" height="46" rx="12" fill="url(#lg1)"/>
+   <path d="M9 39V9h14M31 9h8v12M39 29v10H17M17 31V17h14v8" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="24" y="31" text-anchor="middle" font-family="IBM Plex Sans,system-ui,sans-serif" font-weight="700" font-size="17" fill="#fff" letter-spacing="-0.5">AB</text>
+   <circle cx="38" cy="38" r="4.2" fill="#ff8c00" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="6" height="6" rx="1.5" fill="#c1121f"/></svg>
+  <div><h1>Droplet Maze Designer</h1><small>Designed by <b>Aditya Bhaskar</b></small></div>
+ </a>
+ <span class="tag">An oil droplet carrying 2-hexyldecanoic acid follows the pH gradient from an acid gel through a KOH-filled maze. Set the chemistry on the left and see whether the droplet finds the shortest route.</span>
+ <div class="btns">
+  <button type="button" id="go"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Release droplet</button>
+  <button type="button" id="many" class="alt"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="5" r="2" fill="currentColor"/><circle cx="11" cy="4" r="2" fill="currentColor"/><circle cx="7" cy="11" r="2" fill="currentColor"/><circle cx="13" cy="11" r="2" fill="currentColor"/></svg>Run 100 droplets</button>
+  <button type="button" id="nm" class="alt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>New maze</button>
+ </div>
 </header>
 <main>
-<aside>
- <div class="out">
-  <div class="k main"><b id="oP">-</b><span>predicted P(shortest route), design map</span></div>
-  <div class="k"><b id="oR">-</b><span>acid-to-base inventory ratio r</span></div>
-  <div class="k"><b id="oV">-</b><span>gel volume for the best r</span></div>
- </div>
- <fieldset><legend>Base in the maze</legend>
-  <div class="f"><label for="vbr">KOH volume (µL)</label><input type="range" id="vbr" min="50" max="500" step="10"><input type="number" id="vb" min="10" max="2000" step="10"></div>
-  <div class="f"><label for="pbr">KOH pH</label><input type="range" id="pbr" min="11" max="13" step="0.05"><input type="number" id="pb" min="10" max="14" step="0.05"></div>
+<aside class="card controls" aria-label="Chemistry controls">
+ <h2>Chemistry and sensing</h2>
+ <p class="sub">Drag a slider or type a value. Everything on the right updates at once.</p>
+ <div class="groups">
+ <fieldset><legend>Base filling the maze</legend>
+  <div class="f"><label for="vbr">KOH volume (µL)</label><input type="range" id="vbr" min="50" max="500" step="10"><input class="num" type="number" id="vb" min="10" max="2000" step="10"><div class="hint">Base solution filling the channels. The more base, the more acid the gel must supply before the gradient reaches the far corner.</div></div>
+  <div class="f"><label for="pbr">KOH pH</label><input type="range" id="pbr" min="11" max="13" step="0.05"><input class="num" type="number" id="pb" min="10" max="14" step="0.05"><div class="hint">Sets the hydroxide concentration (pH 12 is 10 mM). One pH unit changes the base inventory tenfold.</div></div>
  </fieldset>
- <fieldset><legend>Acid gel</legend>
-  <div class="f"><label for="vgr">Gel volume (µL)</label><input type="range" id="vgr" min="0.5" max="40" step="0.5"><input type="number" id="vg" min="0.1" max="500" step="0.5"></div>
-  <div class="f"><label for="car">HCl in the gel (mM)</label><input type="range" id="car" min="10" max="200" step="1"><input type="number" id="ca" min="1" max="2000" step="1"></div>
+ <fieldset><legend>Acid gel at the exit</legend>
+  <div class="f"><label for="vgr">Gel volume (µL)</label><input type="range" id="vgr" min="0.5" max="40" step="0.5"><input class="num" type="number" id="vg" min="0.1" max="500" step="0.5"><div class="hint">Volume of the HCl-soaked agarose gel. This is the easiest knob to tune in the lab.</div></div>
+  <div class="f"><label for="car">HCl in the gel (mM)</label><input type="range" id="car" min="10" max="200" step="1"><input class="num" type="number" id="ca" min="1" max="2000" step="1"><div class="hint">Acid loaded in the gel. Gel volume times this concentration is the acid inventory.</div></div>
  </fieldset>
  <fieldset><legend>Surfactant sensor</legend>
   <div class="seg" role="group" aria-label="sensor type"><button type="button" id="bEq">Equilibrium (pKa)</button><button type="button" id="bKin">Kinetic (η)</button></div>
-  <div class="f" id="eqBox"><label for="pkr">Apparent pKa of HDA at the interface</label><input type="range" id="pkr" min="5" max="11" step="0.1"><input type="number" id="pk" min="5" max="11" step="0.1"></div>
-  <div class="f" id="kinBox"><label for="etr">η, fraction of HDA deprotonated per flow pass</label><input type="range" id="etr" min="-2.22" max="-1.02" step="0.01"><input type="number" id="et" min="0.006" max="0.096" step="0.001"></div>
+  <p class="seghint" id="segHint"></p>
+  <div class="f" id="eqBox"><label for="pkr">Apparent pKa at the interface</label><input type="range" id="pkr" min="5" max="11" step="0.1"><input class="num" type="number" id="pk" min="5" max="11" step="0.1"><div class="hint">pH at which half the surfactant is protonated. The droplet senses pH best within about one unit of this value.</div></div>
+  <div class="f" id="kinBox"><label for="etr">Deprotonation gain η</label><input type="range" id="etr" min="-2.22" max="-1.02" step="0.01"><input class="num" type="number" id="et" min="0.006" max="0.096" step="0.001"><div class="hint">Fraction of surfactant deprotonated by hydroxide during one surface-flow pass. The reported KOH fills give 0.024 to 0.048.</div></div>
  </fieldset>
- <fieldset><legend>Sensing noise and animation</legend>
-  <div class="f"><label for="sgr">Relative noise of the sensed signal, σr</label><input type="range" id="sgr" min="-5" max="-1" step="0.05"><output id="sg"></output></div>
-  <div class="f"><label for="spd">Animation speed</label><input type="range" id="spd" min="1" max="10" step="1" value="4"><output id="spo">4</output></div>
+ <fieldset><legend>Noise and playback</legend>
+  <div class="f"><label for="sgr">Sensing noise, σ<sub>r</sub></label><input type="range" id="sgr" min="-5" max="-1" step="0.05"><output class="num" id="sg"></output><div class="hint">Random error in the signal the droplet compares at each junction, relative to the signal range. Lower means a cleaner sensor.</div></div>
+  <div class="f"><label for="spd">Animation speed</label><input type="range" id="spd" min="1" max="10" step="1" value="4"><output class="num" id="spo">4</output><div class="hint">Playback speed of the droplet only. It does not change the chemistry.</div></div>
  </fieldset>
- <details><summary>Design map at this noise</summary><svg id="map" role="img" aria-label="heat map of predicted success"></svg></details>
- <details><summary>Success against noise</summary><svg id="crv" role="img" aria-label="success against noise"></svg></details>
- <details><summary>How it works</summary>
-  <p>The gel releases acid that spreads through the channels and is neutralized by the base, so the pH field encodes the distance to the gel along the maze. The droplet's surfactant reads this field through its protonation (equilibrium sensor, set by the pKa) or through how fast hydroxide deprotonates it (kinetic sensor, set by η). At every junction the droplet enters the branch with the strongest sensed signal, blurred by the noise σr.</p>
-  <p>The animation runs the network model on a random 10 × 10 maze for your chemistry. The predicted value at the top is read from the design map of the article (40 mazes × 6 trials per cell); values outside r 0.05-1.5, pKa 5-11, η 0.006-0.096 or σr 10<sup>-5</sup>-10<sup>-1</sup> are clamped to the edge.</p>
- </details>
+ </div>
 </aside>
-<section class="stage">
- <div id="stat">Press "Release droplet".</div>
- <div class="cw"><canvas id="mz" width="760" height="760" aria-label="maze with acid gel, pH field and droplet"></canvas></div>
- <div class="lg"><span id="lo">pH</span><i></i><span id="hi">pH</span><span><span class="sw" style="background:#c1121f"></span>acid gel</span><span><span class="sw" style="background:#ff8c00;border-radius:50%"></span>droplet and its path</span><span>dashed blue: shortest route</span></div>
+
+<section class="grid">
+ <article class="card panel" aria-label="Maze">
+  <div class="ph"><div><h2>The maze</h2><p>Colors show the pH in each channel; the droplet starts bottom right.</p></div></div>
+  <div id="stat">Press "Release droplet".</div>
+  <div class="cw"><canvas id="mz" width="720" height="720" aria-label="maze with acid gel, pH field and droplet"></canvas></div>
+  <div class="keyrow"><span><span id="lo">pH</span><span class="pbar"></span><span id="hi">pH</span></span><span><span class="bx" style="background:#c1121f"></span>acid gel</span><span><span class="bx" style="background:#ff8c00;border-radius:50%"></span>droplet and its path</span><span><span class="sw dash" style="border-color:#0b4f8a"></span>shortest route</span></div>
+ </article>
+
+ <article class="card panel" aria-label="Design map">
+  <div class="ph"><div><h2>Design map</h2><p id="mapSub">Predicted chance of the shortest route for every acid-to-base ratio and sensor setting, at your noise level. The red frame marks your design.</p></div></div>
+  <div class="plot" id="mapBox"><svg id="map" role="img" aria-label="heat map of predicted success"></svg></div>
+ </article>
+
+ <article class="card panel" aria-label="Success against noise">
+  <div class="ph"><div><h2>Success against noise</h2><p>How quickly a noisier sensor loses the shortest route, for your chemistry.</p></div></div>
+  <div class="plot" id="crvBox"><svg id="crv" role="img" aria-label="success against noise"></svg></div>
+  <div class="keyrow"><span><span class="sw" style="border-color:var(--pru)"></span>your acid-to-base ratio</span><span><span class="sw dash" style="border-color:var(--ok)"></span>best ratio at each noise level</span><span><span class="sw dash" style="border-color:var(--car);width:0;height:14px;border-top:0;border-left:2px dashed var(--car);vertical-align:-2px"></span>your noise level</span></div>
+ </article>
+
+ <article class="card panel" aria-label="Results and how it works">
+  <div class="ph"><div><h2>Your design</h2><p>Read from the design map of the study (40 mazes, 6 droplets per cell).</p></div></div>
+  <div class="kpis">
+   <div class="kpi main"><div class="v" id="oP">-</div><div class="l">Chance of shortest route</div><div class="d">for these settings</div></div>
+   <div class="kpi"><div class="v" id="oR">-</div><div class="l">Acid-to-base ratio, r</div><div class="d" id="oRd">acid in gel over base in maze</div><span class="chip" id="oRc"></span></div>
+   <div class="kpi"><div class="v" id="oV">-</div><div class="l">Best gel volume</div><div class="d" id="oVd">at this HCl, KOH and noise</div></div>
+  </div>
+  <ol class="how">
+   <li><span>1</span><div><b>Acid spreads, base resists.</b> <em>Acid leaks from the gel and is neutralized by the KOH, so the pH in each channel records how far it is from the gel along the maze.</em></div></li>
+   <li><span>2</span><div><b>The surfactant reads the pH.</b> <em>Protonated surfactant raises the oil-water tension; the droplet is pulled toward the more acidic side by the Marangoni flow.</em></div></li>
+   <li><span>3</span><div><b>Every junction is a decision.</b> <em>The droplet takes the branch with the stronger sensed signal, blurred by the noise. Too little acid gives no signal far away; too much floods the maze.</em></div></li>
+   <li><span>4</span><div><b>Design rule.</b> <em>Pick the gel volume so r sits in the green window on the map; the "Best gel volume" box does this for your KOH and HCl.</em></div></li>
+  </ol>
+  <div class="credit"><span>Designed by <b>Aditya Bhaskar</b> · experiment: Lagzi et al., <i>J. Am. Chem. Soc.</i> 2010</span><a href="https://github.com/adityabhaskar89/chemomaze">Code on GitHub</a></div>
+ </article>
 </section>
 </main>
 </div>
@@ -111,23 +192,51 @@ function P(r,s,pk,et){pk=pk??S.pk;et=et??S.et;if(S.mode==='eq'){const[k,f]=frac(
 const ratio=()=>(S.ca*S.vg)/(Math.pow(10,S.pb-14)*1e3*S.vb);
 const sig=()=>Math.pow(10,S.ls);
 const clampR=r=>Math.max(0.05,Math.min(1.5,r));
-function hcol(p){const t=Math.max(0,Math.min(1,p));const a=[247,251,255],b=[11,79,138];return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`}
-function drawMap(){const svg=$('map');if(!svg.clientWidth)return;const W=svg.clientWidth,H=Math.round(W*0.62),ml=34,mb=30,mt=4,mr=4;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
- const ys=S.mode==='eq'?pks:ets,nx=D.r.length,ny=ys.length,cw=(W-ml-mr)/nx,ch=(H-mt-mb)/ny,s=sig();let g='';
- ys.forEach((y,j)=>D.r.forEach((r,i)=>{const p=S.mode==='eq'?P(r,s,y):P(r,s,null,y);g+=`<rect x="${ml+i*cw}" y="${mt+(ny-1-j)*ch}" width="${cw+0.5}" height="${ch+0.5}" fill="${hcol(p)}"/><text x="${ml+(i+0.5)*cw}" y="${mt+(ny-1-j+0.62)*ch}" font-size="8" text-anchor="middle" fill="${p>0.55?'#fff':'#10131a'}">${p.toFixed(2).slice(1)}</text>`}));
- D.r.forEach((r,i)=>{if(i%2===0)g+=`<text x="${ml+(i+0.5)*cw}" y="${H-mb+11}" font-size="9" text-anchor="middle" fill="currentColor">${r}</text>`});
- ys.forEach((y,j)=>g+=`<text x="${ml-3}" y="${mt+(ny-1-j+0.62)*ch}" font-size="9" text-anchor="end" fill="currentColor">${y}</text>`);
- g+=`<text x="${(ml+W)/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="currentColor">acid-to-base inventory ratio, r</text><text transform="translate(9,${(mt+H-mb)/2}) rotate(-90)" font-size="10" text-anchor="middle" fill="currentColor">${S.mode==='eq'?'pKa':'η'}</text>`;
- const[a,fa]=frac(lr,Math.log(clampR(ratio())));const xr=ml+(a+fa+0.5)*cw;const yv=S.mode==='eq'?frac(pks,S.pk):frac(let_,Math.log(S.et));const yr=mt+(ny-1-(yv[0]+yv[1])+0.5)*ch;
- g+=`<circle cx="${xr}" cy="${yr}" r="7" fill="none" stroke="#c1121f" stroke-width="2.5"/>`;svg.innerHTML=g;svg.style.color='var(--ink)'}
-function drawCrv(){const svg=$('crv');if(!svg.clientWidth)return;const W=svg.clientWidth,H=Math.round(W*0.45),ml=30,mb=28,mt=6,mr=6;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
- const r=clampR(ratio()),x=v=>ml+(v+5)/4*(W-ml-mr),y=p=>mt+(1-p)*(H-mt-mb);let pts=[];for(let v=-5;v<=-1.0001;v+=0.05)pts.push(`${x(v).toFixed(1)},${y(P(r,Math.pow(10,v))).toFixed(1)}`);
- let g=`<line x1="${ml}" y1="${y(0)}" x2="${W-mr}" y2="${y(0)}" stroke="var(--line)"/><line x1="${ml}" y1="${y(1)}" x2="${W-mr}" y2="${y(1)}" stroke="var(--line)"/>`;
- [-5,-4,-3,-2,-1].forEach(v=>g+=`<text x="${x(v)}" y="${H-mb+11}" font-size="9" text-anchor="middle" fill="currentColor">1e${v}</text>`);
- [0,0.5,1].forEach(p=>g+=`<text x="${ml-3}" y="${y(p)+3}" font-size="9" text-anchor="end" fill="currentColor">${p}</text>`);
- g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--pru)" stroke-width="2"/><line x1="${x(S.ls)}" y1="${y(0)}" x2="${x(S.ls)}" y2="${y(1)}" stroke="#c1121f" stroke-dasharray="4 3"/>`;
- g+=`<text x="${(ml+W)/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="currentColor">relative sensing noise, σr</text><text transform="translate(9,${(mt+H-mb)/2}) rotate(-90)" font-size="10" text-anchor="middle" fill="currentColor">P(shortest)</text>`;
- svg.innerHTML=g;svg.style.color='var(--ink)'}
+const WIN={eq:[0.18,0.35],kin:[0.1,0.5]};
+function bestR(s){let best=0.05,bp=-1;for(let k=0;k<=80;k++){const rr=Math.exp(Math.log(0.05)+k/80*Math.log(30));const p=P(rr,s);if(p>bp+1e-9){bp=p;best=rr}}return[best,bp]}
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim()||'#888';
+const sup=n=>String(n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function hcol(p){const t=Math.max(0,Math.min(1,p));const st=[[247,251,255],[198,219,239],[107,174,214],[33,113,181],[8,48,107]];const x=t*4,k=Math.min(3,Math.floor(x)),f=x-k;return `rgb(${st[k].map((v,m)=>Math.round(v+(st[k+1][m]-v)*f)).join(',')})`}
+function box(id){const b=$(id);return[b.clientWidth,b.clientHeight]}
+
+function drawMap(){const svg=$('map');const[W,H]=box('mapBox');if(W<50||H<50)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const ink=css('--ink'),mut=css('--mut'),line=css('--line');
+ const fs=Math.max(11,Math.min(14,W/50)),cbW=14,ml=fs*(S.mode==='eq'?3.6:5.2),mb=fs*3.2,mt=8,mr=cbW+fs*4.2;
+ const ys=S.mode==='eq'?pks:ets,nx=D.r.length,ny=ys.length,pw=W-ml-mr,phh=H-mt-mb,cw=pw/nx,ch=phh/ny,s=sig();let g='';
+ const [w0,w1]=WIN[S.mode];
+ ys.forEach((y,j)=>D.r.forEach((r,i)=>{const p=S.mode==='eq'?P(r,s,y):P(r,s,null,y);const x0=ml+i*cw,y0=mt+(ny-1-j)*ch;
+  g+=`<rect x="${x0}" y="${y0}" width="${cw+0.6}" height="${ch+0.6}" fill="${hcol(p)}"/>`;
+  const ts=Math.min(cw*0.3,ch*0.42,15);if(ts>=8.5)g+=`<text x="${x0+cw/2}" y="${y0+ch/2+ts*0.36}" font-size="${ts}" font-weight="500" text-anchor="middle" fill="${p>0.5?'#fff':'#0f1726'}" font-family="IBM Plex Mono,monospace">${p.toFixed(2)}</text>`}));
+ // window band along the x-axis
+ const xr=v=>{const[a,fa]=frac(lr,Math.log(clampR(v)));return ml+(a+fa+0.5)*cw};
+ g+=`<rect x="${xr(w0)}" y="${mt+phh+3}" width="${xr(w1)-xr(w0)}" height="5" rx="2.5" fill="${css('--ok')}"/>`;
+ D.r.forEach((r,i)=>g+=`<text x="${ml+(i+0.5)*cw}" y="${mt+phh+fs+8}" font-size="${fs}" text-anchor="middle" fill="${ink}">${r}</text>`);
+ ys.forEach((y,j)=>g+=`<text x="${ml-6}" y="${mt+(ny-1-j+0.5)*ch+fs*0.35}" font-size="${fs}" text-anchor="end" fill="${ink}">${y}</text>`);
+ g+=`<text x="${ml+pw/2}" y="${H-4}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="${ink}">Acid-to-base inventory ratio, r <tspan fill="${css('--ok')}" font-weight="500">(green bar: best window)</tspan></text>`;
+ g+=`<text transform="translate(${fs},${mt+phh/2}) rotate(-90)" font-size="${fs}" font-weight="600" text-anchor="middle" fill="${ink}">${S.mode==='eq'?'Apparent pKa of the surfactant':'Deprotonation gain, η'}</text>`;
+ // marker
+ const yv=S.mode==='eq'?frac(pks,S.pk):frac(let_,Math.log(S.et));const yr=mt+(ny-1-(yv[0]+yv[1])+0.5)*ch,xm=xr(ratio());const rad=Math.min(cw,ch)*0.42;
+ const bx=ml+Math.round((xm-ml)/cw-0.5)*cw,by=mt+Math.round((yr-mt)/ch-0.5)*ch;g+=`<rect x="${bx+1.5}" y="${by+1.5}" width="${cw-3}" height="${ch-3}" rx="4" fill="none" stroke="#fff" stroke-width="6"/><rect x="${bx+1.5}" y="${by+1.5}" width="${cw-3}" height="${ch-3}" rx="4" fill="none" stroke="#c1121f" stroke-width="3"/>`;
+ // colorbar
+ const cx0=W-mr+fs*1.2,gid='cbg';g+=`<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">${[0,0.25,0.5,0.75,1].map(t=>`<stop offset="${t}" stop-color="${hcol(t)}"/>`).join('')}</linearGradient></defs>`;
+ g+=`<rect x="${cx0}" y="${mt}" width="${cbW}" height="${phh}" rx="3" fill="url(#${gid})" stroke="${line}"/>`;
+ [0,0.5,1].forEach(t=>g+=`<text x="${cx0+cbW+5}" y="${mt+(1-t)*phh+fs*0.35}" font-size="${fs-1}" fill="${mut}">${t}</text>`);
+ g+=`<text transform="translate(${W-3},${mt+phh/2}) rotate(-90)" font-size="${fs}" font-weight="600" text-anchor="middle" fill="${ink}">Chance of shortest route</text>`;
+ svg.innerHTML=g}
+
+function drawCrv(){const svg=$('crv');const[W,H]=box('crvBox');if(W<50||H<50)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const ink=css('--ink'),mut=css('--mut'),line=css('--line'),pru=css('--pru'),ok=css('--ok');
+ const fs=Math.max(11,Math.min(14,W/45)),ml=fs*4.2,mb=fs*3.2,mt=10,mr=12;
+ const r=clampR(ratio()),x=v=>ml+(v+5)/4*(W-ml-mr),y=p=>mt+(1-p)*(H-mt-mb);let a=[],b=[];
+ for(let v=-5;v<=-0.9999;v+=0.05){const s=Math.pow(10,v);a.push(`${x(v).toFixed(1)},${y(P(r,s)).toFixed(1)}`);b.push(`${x(v).toFixed(1)},${y(bestR(s)[1]).toFixed(1)}`)}
+ let g='';[0,0.25,0.5,0.75,1].forEach(p=>{g+=`<line x1="${ml}" y1="${y(p)}" x2="${W-mr}" y2="${y(p)}" stroke="${line}"/><text x="${ml-6}" y="${y(p)+fs*0.35}" font-size="${fs}" text-anchor="end" fill="${ink}">${p}</text>`});
+ [-5,-4,-3,-2,-1].forEach(v=>{g+=`<line x1="${x(v)}" y1="${mt}" x2="${x(v)}" y2="${y(0)}" stroke="${line}" stroke-dasharray="2 4"/><text x="${x(v)}" y="${y(0)+fs+6}" font-size="${fs}" text-anchor="middle" fill="${ink}">10${sup(v)}</text>`});
+ g+=`<polyline points="${b.join(' ')}" fill="none" stroke="${ok}" stroke-width="2.2" stroke-dasharray="7 5"/><polyline points="${a.join(' ')}" fill="none" stroke="${pru}" stroke-width="3"/>`;
+ const pc=P(r,sig());g+=`<line x1="${x(S.ls)}" y1="${mt}" x2="${x(S.ls)}" y2="${y(0)}" stroke="#c1121f" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${x(S.ls)}" cy="${y(pc)}" r="6" fill="#c1121f" stroke="#fff" stroke-width="2"/>`;
+ g+=`<text x="${ml+(W-ml-mr)/2}" y="${H-4}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="${ink}">Relative sensing noise, σ<tspan baseline-shift="sub" font-size="${fs*0.75}">r</tspan> (log scale)</text>`;
+ g+=`<text transform="translate(${fs},${mt+(H-mt-mb)/2}) rotate(-90)" font-size="${fs}" font-weight="600" text-anchor="middle" fill="${ink}">Chance of shortest route</text>`;
+ svg.innerHTML=g}
+
 /* ---------- maze simulation ---------- */
 const NZ=10,US=0.063,UB=-0.010,KW=1e-14;
 let rngS=12345;const rnd=()=>{rngS=(rngS*1664525+1013904223)>>>0;return rngS/4294967296};
@@ -153,30 +262,33 @@ function draw(t,path,upto){const W=cv.width,c=W/NZ;cx.clearRect(0,0,W,W);const u
  let lo=14,hi=0;for(let i=1;i<NZ*NZ;i++){const p=pHof(u[i]);if(p<lo)lo=p;if(p>hi)hi=p}PLO=lo;PHI=Math.max(hi,lo+0.05);$('lo').textContent='pH '+PLO.toFixed(1);$('hi').textContent='pH '+PHI.toFixed(1);
  for(let i=0;i<NZ*NZ;i++){const r=Math.floor(i/NZ),q=i%NZ;cx.fillStyle=pcol(pHof(u[i]));cx.fillRect(q*c,r*c,c+0.5,c+0.5)}
  const ctr=i=>[(i%NZ+0.5)*c,(Math.floor(i/NZ)+0.5)*c];
- cx.setLineDash([7,6]);cx.lineWidth=2.5;cx.strokeStyle='rgba(11,79,138,0.95)';cx.beginPath();route.forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();cx.setLineDash([]);
- cx.strokeStyle='#10131a';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();
+ cx.setLineDash([8,7]);cx.lineWidth=3;cx.strokeStyle='rgba(11,79,138,0.95)';cx.beginPath();route.forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();cx.setLineDash([]);
+ cx.strokeStyle='#0f1726';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();
  for(let i=0;i<NZ*NZ;i++){const r=Math.floor(i/NZ),q=i%NZ;if(q<NZ-1&&!adj[i].includes(i+1)){cx.moveTo((q+1)*c,r*c);cx.lineTo((q+1)*c,(r+1)*c)}if(r<NZ-1&&!adj[i].includes(i+NZ)){cx.moveTo(q*c,(r+1)*c);cx.lineTo((q+1)*c,(r+1)*c)}}
- cx.rect(0,0,W,W);cx.stroke();
- cx.fillStyle='#c1121f';cx.fillRect(c*0.18,c*0.18,c*0.64,c*0.64);cx.fillStyle='#fff';cx.font='bold 17px Literata,serif';cx.textAlign='center';cx.fillText('gel',c*0.5,c*0.56);
- if(path){cx.strokeStyle='#ff8c00';cx.lineWidth=5;cx.beginPath();path.slice(0,upto+1).forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
-  const[x,y]=ctr(path[Math.min(upto,path.length-1)]);cx.fillStyle='#ff8c00';cx.beginPath();cx.arc(x,y,c*0.28,0,7);cx.fill();cx.strokeStyle='#7a3b00';cx.lineWidth=2;cx.stroke()}
- else{const[x,y]=ctr(NZ*NZ-1);cx.fillStyle='#ff8c00';cx.beginPath();cx.arc(x,y,c*0.28,0,7);cx.fill();cx.strokeStyle='#7a3b00';cx.lineWidth=2;cx.stroke()}}
+ cx.rect(3,3,W-6,W-6);cx.stroke();
+ cx.fillStyle='#c1121f';cx.fillRect(c*0.16,c*0.16,c*0.68,c*0.68);cx.fillStyle='#fff';cx.font='600 19px IBM Plex Sans,sans-serif';cx.textAlign='center';cx.fillText('gel',c*0.5,c*0.57);
+ const dot=(x,y)=>{cx.fillStyle='#ff8c00';cx.beginPath();cx.arc(x,y,c*0.28,0,7);cx.fill();cx.strokeStyle='#7a3b00';cx.lineWidth=2.5;cx.stroke()};
+ if(path){cx.strokeStyle='#ff8c00';cx.lineWidth=6;cx.beginPath();path.slice(0,upto+1).forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();dot(...ctr(path[Math.min(upto,path.length-1)]))}
+ else dot(...ctr(NZ*NZ-1))}
 let anim=null;
-function release(){if(anim)cancelAnimationFrame(anim);const p=walk();let k=0,acc=0;
+function release(){if(anim)cancelAnimationFrame(anim);if(simT){clearTimeout(simT);simT=null;buildField()}const p=walk();let k=0,acc=0;
  const step=()=>{acc+=+$('spd').value/10;while(acc>=1&&k<p.length-1){k++;acc-=1}draw(T0+k,p,k);
-  if(k<p.length-1)anim=requestAnimationFrame(step);else{const ok=p[p.length-1]===0;$('stat').innerHTML=ok?(isOpt(p)?`<b>Shortest route found</b> in ${p.length-1} moves.`:`Reached the gel in ${p.length-1} moves; the shortest route is ${route.length-1}.`):`Lost: the droplet did not reach the gel in time.`}};
+  if(k<p.length-1)anim=requestAnimationFrame(step);else{const ok=p[p.length-1]===0;$('stat').innerHTML=ok?(isOpt(p)?`<b>Shortest route found</b> in ${p.length-1} moves.`:`Reached the gel in ${p.length-1} moves; the shortest route is ${route.length-1}.`):`<b>Lost:</b> the droplet did not reach the gel in time.`}};
  $('stat').textContent='Droplet moving...';step()}
-function many(){let o=0,r=0;for(let k=0;k<100;k++){const p=walk();if(p[p.length-1]===0)r++;if(isOpt(p))o++}
- $('stat').innerHTML=`In this maze <b>${o} of 100</b> droplets took the shortest route; ${r} reached the gel.`;draw(T0,null,0)}
-function resetSim(){if(anim)cancelAnimationFrame(anim);buildField();draw(T0,null,0);$('stat').textContent='Press "Release droplet". The droplet starts in the bottom-right corner.'}
+function many(){if(simT){clearTimeout(simT);simT=null;buildField()}let o=0,r=0;for(let k=0;k<100;k++){const p=walk();if(p[p.length-1]===0)r++;if(isOpt(p))o++}
+ $('stat').innerHTML=`<b>${o} of 100</b> droplets took the shortest route in this maze; ${r} reached the gel.`;draw(T0,null,0)}
+function resetSim(){if(anim)cancelAnimationFrame(anim);buildField();draw(T0,null,0);$('stat').textContent='Press "Release droplet" to watch one droplet, or "Run 100 droplets" for a tally.'}
 let simT=null;
 function update(){const r=ratio(),s=sig(),rc=clampR(r);
- $('oP').textContent=P(rc,s).toFixed(2);$('oR').textContent=r<0.1?r.toFixed(3):r.toFixed(2);
- let best=0,bp=-1;for(let k=0;k<=60;k++){const rr=Math.exp(Math.log(0.05)+k/60*Math.log(30));const p=P(rr,s);if(p>bp+1e-9){bp=p;best=rr}}
- const vg=best*Math.pow(10,S.pb-14)*1e3*S.vb/S.ca;$('oV').textContent=(vg<10?vg.toFixed(1):vg.toFixed(0))+' µL';
+ $('oP').textContent=Math.round(P(rc,s)*100)+'%';$('oR').textContent=r<0.1?r.toFixed(3):r.toFixed(2);
+ const[w0,w1]=WIN[S.mode],ch=$('oRc');if(r<w0){ch.className='chip lo';ch.textContent='too little acid'}else if(r>w1){ch.className='chip hi';ch.textContent='too much acid'}else{ch.className='chip ok';ch.textContent='inside best window'}
+ $('oRd').textContent=`best window ${w0} to ${w1} for this sensor`;
+ const[best]=bestR(s);const vg=best*Math.pow(10,S.pb-14)*1e3*S.vb/S.ca;$('oV').textContent=(vg<10?vg.toFixed(1):vg.toFixed(0))+' µL';
+ $('oVd').textContent=`gives r = ${best.toFixed(2)}; you have ${S.vg} µL`;
  $('sg').textContent=s.toExponential(1);$('spo').textContent=$('spd').value;
  $('bEq').setAttribute('aria-pressed',S.mode==='eq');$('bKin').setAttribute('aria-pressed',S.mode==='kin');$('eqBox').hidden=S.mode!=='eq';$('kinBox').hidden=S.mode!=='kin';
- drawMap();drawCrv();clearTimeout(simT);simT=setTimeout(resetSim,200);try{localStorage.setItem('dmd',JSON.stringify(S))}catch(e){}}
+ $('segHint').textContent=S.mode==='eq'?'Equilibrium: the surfactant settles to its protonation balance at the local pH.':'Kinetic: the response is set by how fast hydroxide deprotonates the surfactant.';
+ drawMap();drawCrv();clearTimeout(simT);simT=setTimeout(()=>{simT=null;resetSim()},200);try{localStorage.setItem('dmd',JSON.stringify(S))}catch(e){}}
 const pairs=[['vb','vbr',v=>v,v=>v],['pb','pbr',v=>v,v=>v],['vg','vgr',v=>v,v=>v],['ca','car',v=>v,v=>v],['pk','pkr',v=>v,v=>v],['et','etr',v=>Math.pow(10,v),v=>Math.log10(v)]];
 pairs.forEach(([n,rg,fR,tR])=>{const a=$(n),b=$(rg);a.value=S[n];b.value=tR(S[n]);
  b.addEventListener('input',()=>{S[n]=+fR(+b.value);a.value=n==='et'?S[n].toFixed(3):S[n];update()});
@@ -185,8 +297,11 @@ $('sgr').value=S.ls;$('sgr').addEventListener('input',e=>{S.ls=+e.target.value;u
 $('spd').addEventListener('input',()=>$('spo').textContent=$('spd').value);
 $('bEq').addEventListener('click',()=>{S.mode='eq';update()});$('bKin').addEventListener('click',()=>{S.mode='kin';update()});
 $('go').addEventListener('click',release);$('many').addEventListener('click',many);$('nm').addEventListener('click',()=>{makeMaze();resetSim()});
-document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{drawMap();drawCrv()}));
-const ro=new ResizeObserver(()=>{drawMap();drawCrv()});ro.observe(document.querySelector('aside'));
+const ro=new ResizeObserver(()=>{drawMap();drawCrv()});ro.observe($('mapBox'));ro.observe($('crvBox'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawMap();drawCrv()});
+const app=document.querySelector('.app'),DW=1760,DH=1075;
+function fit(){const de=document.documentElement;if(innerWidth<900){de.style.zoom='';app.style.height='';return}const f=Math.min(1,innerHeight/DH,innerWidth/DW);de.style.zoom=f;app.style.height=(innerHeight/f)+'px'}
+addEventListener('resize',()=>{fit();drawMap();drawCrv()});fit();
 makeMaze();update();
 }
 </script></body></html>

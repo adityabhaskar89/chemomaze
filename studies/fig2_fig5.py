@@ -21,9 +21,9 @@ ax[1].set_ylim(1e-3,1e3)
 for a,l in zip(ax,'abc'):
     a.set_xlabel(r'distance from gel, $s/L$'); a.set_xlim(-0.02,1.02)
     a.text(0.0,1.04,f'({l})',transform=a.transAxes,fontsize=9,fontweight='bold')
-ax[0].legend(title=r'time, $Dt/L^2$',fontsize=7,title_fontsize=7,frameon=False,loc='center right')
-ax[2].text(0.97,0.55,r'p$K_\mathrm{a}^\mathrm{app}=9$',transform=ax[2].transAxes,ha='right',fontsize=7)
-fig.tight_layout(w_pad=1.2); fig.savefig('figs/fig1.png',dpi=600); plt.close()
+ax[0].legend(title=r'time, $Dt/L^2$',fontsize=6,title_fontsize=6,frameon=False,loc='center right',bbox_to_anchor=(1.02,0.45),borderaxespad=0.1,handlelength=1.0,handletextpad=0.4)
+ax[2].text(0.97,0.83,r'p$K_\mathrm{a}^\mathrm{app}=9$',transform=ax[2].transAxes,ha='right',fontsize=7)
+fig.tight_layout(w_pad=1.2); fig.savefig('fig2.png',dpi=600); plt.close()
 
 # Fig 4 from Table II
 d=np.array([14.3,27.8,41.2,53.5,73.5,92.2]); D=np.array([0.164,0.082,0.047,0.035,0.026,0.025]); ss=np.array([0.083,0.040,0.020,0.016,0.0092,0.0066])
@@ -42,8 +42,8 @@ ticks=[15,20,30,50,70,100]
 for a in ax:
     a.xaxis.set_major_locator(FixedLocator(ticks)); a.xaxis.set_major_formatter(FixedFormatter([str(t) for t in ticks])); a.xaxis.set_minor_locator(NullLocator())
     a.set_xlabel(r'shortest-route length, $d$ (cells)'); a.legend(frameon=False,fontsize=6.5,loc='upper right')
-yt0=[0.03,0.05,0.1,0.2]; ax[0].yaxis.set_major_locator(FixedLocator(yt0)); ax[0].yaxis.set_major_formatter(FixedFormatter([str(t) for t in yt0])); ax[0].yaxis.set_minor_locator(NullLocator()); ax[0].set_ylim(0.02,0.25)
-yt1=[0.005,0.01,0.02,0.05,0.1]; ax[1].yaxis.set_major_locator(FixedLocator(yt1)); ax[1].yaxis.set_major_formatter(FixedFormatter([str(t) for t in yt1])); ax[1].yaxis.set_minor_locator(NullLocator()); ax[1].set_ylim(0.004,0.2)
+yt0=[0.03,0.05,0.1,0.2]; ax[0].yaxis.set_major_locator(FixedLocator(yt0)); ax[0].yaxis.set_major_formatter(FixedFormatter([str(t) for t in yt0])); ax[0].yaxis.set_minor_locator(NullLocator()); ax[0].set_ylim(0.02,0.3)
+yt1=[0.005,0.01,0.02,0.05,0.1]; ax[1].yaxis.set_major_locator(FixedLocator(yt1)); ax[1].yaxis.set_major_formatter(FixedFormatter([str(t) for t in yt1])); ax[1].yaxis.set_minor_locator(NullLocator()); ax[1].set_ylim(0.004,0.6)
 ax[0].set_ylabel(r'median branch contrast, $\Delta$ (pH units)'); ax[1].set_ylabel(r'critical noise, $\sigma^*$ (pH units)')
 for a,l in zip(ax,'ab'): a.text(0.0,1.03,f'({l})',transform=a.transAxes,fontsize=9,fontweight='bold')
-fig.tight_layout(w_pad=2); fig.savefig('figs/fig4.png',dpi=600); plt.close()
+fig.tight_layout(w_pad=2); fig.savefig('fig5.png',dpi=600); plt.close()

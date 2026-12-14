@@ -11,4 +11,4 @@ for a,sel,tt in [(ax[0],lambda x,r: x['tag']=='mapeq' and x['pka']==9 and x['r']
     a.set_xlabel(r'relative concentration noise, $\sigma_\mathrm{r}$'); a.set_ylabel(r'probability of shortest route, $P_\mathrm{opt}$'); a.set_ylim(0,1); a.set_title(tt,fontsize=7.5)
 ax[1].legend(fontsize=6,frameon=False,loc='upper right',ncol=1,title='inventory ratio',title_fontsize=6)
 for a,l in zip(ax,'ab'): a.text(0,1.1,f'({l})',transform=a.transAxes,fontsize=9,fontweight='bold')
-fig.savefig('figs/figS1.png',dpi=600,bbox_inches='tight',pad_inches=0.04)
+fig.savefig('figS1.png',dpi=600,bbox_inches='tight',pad_inches=0.04)

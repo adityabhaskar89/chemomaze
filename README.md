@@ -36,15 +36,18 @@ predict_success(r, sigma_r=4.6e-3, pKa=9)                                    # s
 
 | script | article item | runtime (2 cores) |
 |---|---|---|
-| `python -m chemomaze.graph_sim <n>` | Table 2, Figs 3-4 | minutes per n |
-| `drive2.py`, `fig6.py` | Section 6.6, Fig. 6 | ~20 min |
-| `drive3.py`, `fig7.py` | Section 6.7, Fig. 7 | ~1 h |
-| `drive4.py`, `fig8.py`, `fig_s1.py` | Section 6.8, Fig. 8, Tables S2-S3, Fig. S1 | ~1.5 h |
-| `sobol.py eq 10`, `sobol.py kin 10` | Section 6.10, Fig. 10b, Table S6 | ~2 min each |
-| `analyze_s2.py`, `decisions.py`, `agree.py`, `speeds.py`, `converge.py` | Section 6.9, Fig. 9a-c, Tables S4-S5 | ~2 min |
-| `run_drop_s2.py`, `drop_theory.py` | Fig. 9d | ~10 min |
-| `dmap2d.py 16`, `gmap8.py` | Fig. 10a | ~20 min |
-| `fig9.py`, `fig10.py`, `figS2.py` | Figs 9, 10 and S2 | seconds |
+| `fig1_schematic.py` | Fig. 1 (schematic) | seconds |
+| `python -m chemomaze.graph_sim <n>` | Table 2, Figs 4-5 | minutes per n |
+| `fig2_fig5.py` | Figs 2 and 5 | seconds |
+| `fig4_redraw.py` | Fig. 4, redrawn from the digitized curves of the original runs (`data/fig4_*`) | seconds |
+| `drive2.py`, `fig7.py` | Section 6.6, Fig. 7 | ~20 min |
+| `drive3.py`, `fig8.py` | Section 6.7, Fig. 8 | ~1 h |
+| `drive4.py`, `fig9.py`, `fig_s1.py` | Section 6.8, Fig. 9, Tables S2-S3, Fig. S1 | ~1.5 h |
+| `drive5.py eq`, `drive5.py kin` | maze-level replication of the design map, Tables S8-S9 | ~2 min |
+| `analyze_s2.py`, `decisions.py`, `agree.py`, `speeds.py`, `converge.py` | Section 6.9, Fig. 10a-c, Tables S4-S5 | ~2 min |
+| `run_drop_s2.py`, `drop_theory.py`, `fig10.py` | Fig. 10 | ~10 min |
+| `dmap2d.py 16`, `gmap8.py`, `sobol.py eq 10`, `sobol.py kin 10`, `fig11.py` | Section 6.10, Fig. 11, Table S6 | ~25 min |
+| `figS2.py` | Fig. S2 | seconds |
 
 `data/` holds the results used in the article (`*.json`), the channel mask digitized from Fig. S2 of Lagzi et al. (`lagzi_figS2_channel_mask.npy`), the digitized droplet tracks and the digitized surface-tension isotherm (Fig. S3 of the same work). To redraw figures from the archived results, copy `data/*.json` into `studies/` first.
 
@@ -52,9 +55,9 @@ predict_success(r, sigma_r=4.6e-3, pKa=9)                                    # s
 
 Note: `res_n*.json` come from an independent re-implementation of the main sweep and reproduce Table 2 within the stated sampling error.
 
-## Design calculator
+## Interactive droplet maze designer
 
-`designer/droplet_maze_designer.html` is a stand-alone page (open it in any browser, no installation) that computes the acid-to-base inventory ratio of a planned experiment and reads the predicted shortest-route probability from the design map of Section 6.8.
+`index.html` (also `designer/droplet_maze_designer.html`) is a single self-contained page: open it in any browser, no installation. Set the KOH fill, the acid gel, the surfactant (pKa or deprotonation kinetics) and the sensing noise; the page shows the acid-to-base inventory ratio, the predicted shortest-route probability from the design map of Section 6.8, and animates a droplet crossing a random maze in the resulting pH field. With GitHub Pages enabled on this repository it is served at the repository's Pages address.
 
 ## License and citation
 

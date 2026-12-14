@@ -60,7 +60,9 @@ output.num{display:block}
 .seghint{font-size:12.5px;color:var(--mut);margin:-4px 0 0}
 
 /* quadrant grid */
+.outs{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;min-height:0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0}
+.lside{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
 .panel{display:flex;flex-direction:column;padding:12px 16px 12px;overflow:hidden}
 .ph{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
 .ph>div{flex:1}
@@ -78,9 +80,20 @@ output.num{display:block}
 #mz{height:100%;max-width:100%;aspect-ratio:1;border-radius:8px;display:block}
 .pbar{display:inline-block;width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,#c1121f,#f4a261,#faf0c8,#bddcf5,#78aadc);vertical-align:-1px;margin:0 6px}
 
+/* section labels */
+.sec{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
+.pill{font:700 12px var(--sans);letter-spacing:.12em;padding:5px 11px;border-radius:7px;color:#fff;flex:none}
+.pill.in{background:var(--pru)}.pill.out{background:var(--car)}
+.sec span{font-size:13.5px;color:var(--mut)}
+.sec .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--mono);color:#fff;flex:none}
+.controls{border-top:5px solid var(--pru)}
+.outs .card{border-top:5px solid var(--car)}
+.outs .card.guide{border-top:5px solid var(--line)}
+.ph .src{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--car);text-transform:uppercase;white-space:nowrap;padding-top:2px}
 /* results */
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kpi{background:var(--soft);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:10px 12px}
+.kpi .src{font-size:11px;color:var(--mut);margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
+.kpi{background:var(--soft);border-radius:12px;padding:8px 12px;border:1px solid var(--line)}
 .kpi .v{font:600 30px/1.05 var(--mono);letter-spacing:-0.02em}
 .kpi.main .v{color:var(--car)}
 .kpi .l{font-size:13px;font-weight:600;margin-top:4px}
@@ -96,7 +109,7 @@ output.num{display:block}
 .credit b{color:var(--ink);font-weight:600}
 .credit a{color:var(--pru)}
 
-@media(max-width:899px){.app{height:auto}main{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.panel{min-height:420px}.kpi .v{font-size:22px}.controls{overflow:visible}}
+@media(max-width:899px){.app{height:auto}main{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.panel{min-height:420px}.kpi .v{font-size:22px}.controls{overflow:visible}}
 </style></head><body>
 <div class="app">
 <header>
@@ -109,16 +122,17 @@ output.num{display:block}
   <div><h1>Droplet Maze Designer</h1><small>Designed by <b>Aditya Bhaskar</b></small></div>
  </a>
  <span class="tag">An oil droplet carrying 2-hexyldecanoic acid follows the pH gradient from an acid gel through a KOH-filled maze. Set the chemistry on the left and see whether the droplet finds the shortest route.</span>
- <div class="btns">
+ <div class="btns"><span style="align-self:center;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--mut)">SIMULATE</span>
   <button type="button" id="go"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Release droplet</button>
   <button type="button" id="many" class="alt"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="5" r="2" fill="currentColor"/><circle cx="11" cy="4" r="2" fill="currentColor"/><circle cx="7" cy="11" r="2" fill="currentColor"/><circle cx="13" cy="11" r="2" fill="currentColor"/></svg>Run 100 droplets</button>
   <button type="button" id="nm" class="alt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>New maze</button>
  </div>
 </header>
 <main>
-<aside class="card controls" aria-label="Chemistry controls">
- <h2>Chemistry and sensing</h2>
- <p class="sub">Drag a slider or type a value. Everything on the right updates at once.</p>
+<div class="lside">
+<div class="sec"><span class="n" style="background:var(--pru)">1</span><b class="pill in">INPUTS</b><span>What you set: the chemistry of the experiment</span></div>
+<aside class="card controls" aria-label="Inputs">
+ <p class="sub" style="margin:0">Drag a slider or type a value. Every output on the right updates instantly.</p>
  <div class="groups">
  <fieldset><legend>Base filling the maze</legend>
   <div class="f"><label for="vbr">KOH volume (µL)</label><input type="range" id="vbr" min="50" max="500" step="10"><input class="num" type="number" id="vb" min="10" max="2000" step="10"><div class="hint">Base solution filling the channels. The more base, the more acid the gel must supply before the gradient reaches the far corner.</div></div>
@@ -140,10 +154,19 @@ output.num{display:block}
  </fieldset>
  </div>
 </aside>
+</div>
 
+<section class="outs">
+<div class="sec"><span class="n" style="background:var(--car)">2</span><b class="pill out">OUTPUTS</b><span>What you get: predictions and a simulated droplet for your inputs</span></div>
+<div class="card kpis" style="border-top:5px solid var(--car)" aria-label="Key outputs">
+ <div class="kpi main"><div class="v" id="oP">-</div><div class="l">Chance of shortest route</div><div class="d">predicted from the design map</div></div>
+ <div class="kpi"><div class="v" id="oR">-</div><div class="l">Acid-to-base ratio, r</div><div class="d" id="oRd">acid in gel over base in maze</div><span class="chip" id="oRc"></span></div>
+ <div class="kpi"><div class="v" id="oV">-</div><div class="l">Recommended gel volume</div><div class="d" id="oVd">at this HCl, KOH and noise</div></div>
+ <div class="kpi"><div class="v" id="oS">-</div><div class="l">Simulated in this maze</div><div class="d" id="oSd">press "Run 100 droplets"</div></div>
+</div>
 <section class="grid">
  <article class="card panel" aria-label="Maze">
-  <div class="ph"><div><h2>The maze</h2><p>Colors show the pH in each channel; the droplet starts bottom right.</p></div></div>
+  <div class="ph"><div><h2>Simulated maze</h2><p>Color is the pH in each channel; the droplet starts bottom right.</p></div></div>
   <div id="stat">Press "Release droplet".</div>
   <div class="cw"><canvas id="mz" width="720" height="720" aria-label="maze with acid gel, pH field and droplet"></canvas></div>
   <div class="keyrow"><span><span id="lo">pH</span><span class="pbar"></span><span id="hi">pH</span></span><span><span class="bx" style="background:#c1121f"></span>acid gel</span><span><span class="bx" style="background:#ff8c00;border-radius:50%"></span>droplet and its path</span><span><span class="sw dash" style="border-color:#0b4f8a"></span>shortest route</span></div>
@@ -160,21 +183,17 @@ output.num{display:block}
   <div class="keyrow"><span><span class="sw" style="border-color:var(--pru)"></span>your acid-to-base ratio</span><span><span class="sw dash" style="border-color:var(--ok)"></span>best ratio at each noise level</span><span><span class="sw dash" style="border-color:var(--car);width:0;height:14px;border-top:0;border-left:2px dashed var(--car);vertical-align:-2px"></span>your noise level</span></div>
  </article>
 
- <article class="card panel" aria-label="Results and how it works">
-  <div class="ph"><div><h2>Your design</h2><p>Read from the design map of the study (40 mazes, 6 droplets per cell).</p></div></div>
-  <div class="kpis">
-   <div class="kpi main"><div class="v" id="oP">-</div><div class="l">Chance of shortest route</div><div class="d">for these settings</div></div>
-   <div class="kpi"><div class="v" id="oR">-</div><div class="l">Acid-to-base ratio, r</div><div class="d" id="oRd">acid in gel over base in maze</div><span class="chip" id="oRc"></span></div>
-   <div class="kpi"><div class="v" id="oV">-</div><div class="l">Best gel volume</div><div class="d" id="oVd">at this HCl, KOH and noise</div></div>
-  </div>
+ <article class="card panel guide" aria-label="How it works">
+  <div class="ph"><div><h2>How it works</h2><p>The chemistry behind the outputs.</p></div></div>
   <ol class="how">
    <li><span>1</span><div><b>Acid spreads, base resists.</b> <em>Acid leaks from the gel and is neutralized by the KOH, so the pH in each channel records how far it is from the gel along the maze.</em></div></li>
    <li><span>2</span><div><b>The surfactant reads the pH.</b> <em>Protonated surfactant raises the oil-water tension; the droplet is pulled toward the more acidic side by the Marangoni flow.</em></div></li>
    <li><span>3</span><div><b>Every junction is a decision.</b> <em>The droplet takes the branch with the stronger sensed signal, blurred by the noise. Too little acid gives no signal far away; too much floods the maze.</em></div></li>
-   <li><span>4</span><div><b>Design rule.</b> <em>Pick the gel volume so r sits in the green window on the map; the "Best gel volume" box does this for your KOH and HCl.</em></div></li>
+   <li><span>4</span><div><b>Design rule.</b> <em>Set the gel volume so r sits in the green window on the map; the "Recommended gel volume" output does this for your KOH and HCl.</em></div></li>
   </ol>
   <div class="credit"><span>Designed by <b>Aditya Bhaskar</b> · experiment: Lagzi et al., <i>J. Am. Chem. Soc.</i> 2010</span><a href="https://github.com/adityabhaskar89/chemomaze">Code on GitHub</a></div>
  </article>
+</section>
 </section>
 </main>
 </div>
@@ -276,15 +295,15 @@ function release(){if(anim)cancelAnimationFrame(anim);if(simT){clearTimeout(simT
   if(k<p.length-1)anim=requestAnimationFrame(step);else{const ok=p[p.length-1]===0;$('stat').innerHTML=ok?(isOpt(p)?`<b>Shortest route found</b> in ${p.length-1} moves.`:`Reached the gel in ${p.length-1} moves; the shortest route is ${route.length-1}.`):`<b>Lost:</b> the droplet did not reach the gel in time.`}};
  $('stat').textContent='Droplet moving...';step()}
 function many(){if(simT){clearTimeout(simT);simT=null;buildField()}let o=0,r=0;for(let k=0;k<100;k++){const p=walk();if(p[p.length-1]===0)r++;if(isOpt(p))o++}
- $('stat').innerHTML=`<b>${o} of 100</b> droplets took the shortest route in this maze; ${r} reached the gel.`;draw(T0,null,0)}
-function resetSim(){if(anim)cancelAnimationFrame(anim);buildField();draw(T0,null,0);$('stat').textContent='Press "Release droplet" to watch one droplet, or "Run 100 droplets" for a tally.'}
+ $('stat').innerHTML=`<b>${o} of 100</b> droplets took the shortest route in this maze; ${r} reached the gel.`;$('oS').textContent=o+'%';$('oSd').textContent=`of 100 droplets took the shortest route`;draw(T0,null,0)}
+function resetSim(){$('oS').textContent='-';$('oSd').textContent='press "Run 100 droplets" above';if(anim)cancelAnimationFrame(anim);buildField();draw(T0,null,0);$('stat').textContent='Press "Release droplet" to watch one droplet, or "Run 100 droplets" for a tally.'}
 let simT=null;
 function update(){const r=ratio(),s=sig(),rc=clampR(r);
  $('oP').textContent=Math.round(P(rc,s)*100)+'%';$('oR').textContent=r<0.1?r.toFixed(3):r.toFixed(2);
  const[w0,w1]=WIN[S.mode],ch=$('oRc');if(r<w0){ch.className='chip lo';ch.textContent='too little acid'}else if(r>w1){ch.className='chip hi';ch.textContent='too much acid'}else{ch.className='chip ok';ch.textContent='inside best window'}
  $('oRd').textContent=`best window ${w0} to ${w1} for this sensor`;
  const[best]=bestR(s);const vg=best*Math.pow(10,S.pb-14)*1e3*S.vb/S.ca;$('oV').textContent=(vg<10?vg.toFixed(1):vg.toFixed(0))+' µL';
- $('oVd').textContent=`gives r = ${best.toFixed(2)}; you have ${S.vg} µL`;
+ $('oVd').textContent=`gives r = ${best.toFixed(2)}; your input is ${S.vg} µL`;
  $('sg').textContent=s.toExponential(1);$('spo').textContent=$('spd').value;
  $('bEq').setAttribute('aria-pressed',S.mode==='eq');$('bKin').setAttribute('aria-pressed',S.mode==='kin');$('eqBox').hidden=S.mode!=='eq';$('kinBox').hidden=S.mode!=='kin';
  $('segHint').textContent=S.mode==='eq'?'Equilibrium: the surfactant settles to its protonation balance at the local pH.':'Kinetic: the response is set by how fast hydroxide deprotonates the surfactant.';

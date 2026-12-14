@@ -2,199 +2,181 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Droplet Maze Designer | Aditya Bhaskar</title>
 <meta name="author" content="Aditya Bhaskar">
-<meta name="claude:search" content="Droplet Maze Designer by Aditya Bhaskar: an interactive simulator of a chemotactic oil droplet solving a maze by following a pH gradient from an acid gel. Set the base fill, acid gel, surfactant sensor and sensing noise; watch the droplet in the maze, run 100 droplets, and read the predicted success from a large design map and a success-against-noise curve.">
+<meta name="claude:search" content="Droplet Maze Designer by Aditya Bhaskar: an interactive simulator of a chemotactic oil droplet solving a maze by following a pH gradient from an acid gel. Set the base fill, acid gel, surfactant sensor and sensing noise; read the predicted success, the design map and the noise curve, and watch a simulated droplet in the maze.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#eef1f5,#0b0e13);--panel:light-dark(#ffffff,#141922);--ink:light-dark(#0f1726,#e7ebf2);--mut:light-dark(#566176,#97a1b3);
---line:light-dark(#dde2ea,#262d3a);--soft:light-dark(#f4f6fa,#1a202b);--pru:light-dark(#0b4f8a,#6fb2ff);--pru2:light-dark(#0a3f6f,#9ccaff);--car:light-dark(#c1121f,#ff6b73);--ok:light-dark(#11734b,#4fd19a);--warn:light-dark(#a15c00,#ffb85c);--onpru:light-dark(#fff,#06121f);
+:root{color-scheme:light;
+--bg:#eef2f7;--panel:#ffffff;--ink:#14213d;--mut:#5b6b85;--line:#dfe5ee;--soft:#f5f7fb;
+--pru:#1d4e89;--pru2:#163d6c;--car:#d1495b;--ok:#2a9d8f;--warn:#e07a1f;--onpru:#fff;
+--gBase:#e8f1fb;--gBaseI:#1d4e89;--gAcid:#fdeef0;--gAcidI:#b8324a;--gSens:#f1edfb;--gSensI:#5b3fa8;--gNoise:#fdf4e6;--gNoiseI:#a8600f;
 --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--car);outline-offset:2px}
-
-.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:12px 16px 14px;gap:12px}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:12px 18px 14px;gap:12px}
 
 /* header */
-header{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.brand svg{flex:none;width:46px;height:46px}
-.brand h1{margin:0;font-size:22px;line-height:1.1;font-weight:700;letter-spacing:-0.01em}
-.brand small{display:block;font-size:13px;color:var(--mut);font-weight:500;letter-spacing:0.02em}
+header{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 18px;box-shadow:0 1px 2px rgba(20,33,61,.05)}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brand .mark{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--soft);border:2px solid var(--line);display:grid;place-items:center}
+.brand .mark svg,.brand .mark img{width:100%;height:100%;display:block;object-fit:cover}
+.brand h1{margin:0;font-size:21px;line-height:1.1;font-weight:700;letter-spacing:-0.01em}
+.brand small{display:block;font-size:13px;color:var(--mut);font-weight:500}
 .brand small b{color:var(--pru);font-weight:600}
-.tag{flex:1 1 320px;color:var(--mut);font-size:14px;max-width:62ch}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.btns button{min-height:44px;padding:0 18px;font:600 15px var(--sans);border-radius:10px;border:1.5px solid var(--pru);background:var(--pru);color:var(--onpru);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .08s,background .15s}
+.tag{flex:1 1 280px;color:var(--mut);font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.btns button{min-height:42px;padding:0 16px;font:600 14.5px var(--sans);border-radius:10px;border:1.5px solid var(--pru);background:var(--pru);color:var(--onpru);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .btns button:hover{background:var(--pru2)}
-.btns button:active{transform:translateY(1px)}
-.btns button.alt{background:transparent;color:var(--pru)}
-.btns button.alt:hover{background:var(--soft)}
-.btns svg{width:16px;height:16px}
+.btns button.alt{background:#fff;color:var(--pru)}
+.btns button.alt:hover{background:var(--gBase)}
+.btns svg{width:15px;height:15px}
 
-/* body */
-main{display:grid;grid-template-columns:minmax(360px,31%) minmax(0,1fr);gap:12px;min-height:0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:0}
+/* main split with a clear gap */
+main{display:grid;grid-template-columns:minmax(340px,29%) 1px minmax(0,1fr);gap:0 22px;min-height:0}
+.divider{background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat;position:relative}
+.col{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
+.sec{display:flex;align-items:baseline;gap:10px}
+.pill{font:700 12px var(--sans);letter-spacing:.12em;padding:4px 10px;border-radius:6px;color:#fff}
+.pill.in{background:var(--pru)}.pill.out{background:var(--car)}
+.sec span{font-size:13px;color:var(--mut)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:0;box-shadow:0 1px 2px rgba(20,33,61,.05)}
 
-/* controls */
-.controls{display:flex;flex-direction:column;padding:14px 18px;overflow:auto}
-.controls>h2,.ph h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-0.005em}
-.controls>p.sub,.ph p{margin:2px 0 0;font-size:13px;color:var(--mut)}
-.groups{display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:10px;margin-top:10px}
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0 0;display:flex;flex-direction:column;gap:10px}
-legend{font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--pru);padding:0 0 2px;float:left;width:100%}
-.f{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:3px 12px;align-items:center}
-.f label{font-size:15px;font-weight:600;grid-column:1/2}
-.f .num{grid-column:2/3;grid-row:1/3;align-self:center}
+/* inputs */
+.controls{display:flex;flex-direction:column;gap:10px;padding:12px;overflow:auto;background:transparent;border:0;box-shadow:none}
+.grp{border-radius:12px;padding:10px 14px 12px;display:flex;flex-direction:column;justify-content:space-around;gap:9px;border:1px solid transparent;flex:1 1 auto}
+.grp h3{margin:0;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.grp h3 i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.g1{background:var(--gBase);border-color:#cfe0f3}.g1 h3{color:var(--gBaseI)}.g1 h3 i{background:var(--gBaseI)}.g1 input[type=range]{accent-color:var(--gBaseI)}
+.g2{background:var(--gAcid);border-color:#f5d3d8}.g2 h3{color:var(--gAcidI)}.g2 h3 i{background:var(--gAcidI)}.g2 input[type=range]{accent-color:var(--gAcidI)}
+.g3{background:var(--gSens);border-color:#ddd4f3}.g3 h3{color:var(--gSensI)}.g3 h3 i{background:var(--gSensI)}.g3 input[type=range]{accent-color:var(--gSensI)}
+.g4{background:var(--gNoise);border-color:#f3e0bf}.g4 h3{color:var(--gNoiseI)}.g4 h3 i{background:var(--gNoiseI)}.g4 input[type=range]{accent-color:var(--gNoiseI)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:2px 12px;align-items:center}
+.f label{font-size:14.5px;font-weight:600}
+.f .num{grid-column:2/3;grid-row:1/3}
 .f input[type=range]{grid-column:1/2}
-.f .hint{grid-column:1/-1;font-size:12.5px;color:var(--mut);line-height:1.35}
-input[type=range]{width:100%;accent-color:var(--pru);height:24px;margin:0;cursor:pointer}
-input[type=number],output.num{width:92px;font:600 15px var(--mono);padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);text-align:right}
+.f .hint{grid-column:1/-1;font-size:12.5px;color:var(--mut);line-height:1.3}
+input[type=range]{width:100%;height:22px;margin:0;cursor:pointer}
+input[type=number],output.num{width:88px;font:600 15px var(--mono);padding:6px 8px;border:1px solid rgba(20,33,61,.15);border-radius:8px;background:#fff;color:var(--ink);text-align:right}
 output.num{display:block}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--pru);border-radius:10px;overflow:hidden}
-.seg button{min-height:40px;font:600 14px var(--sans);border:0;background:transparent;color:var(--pru);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--pru);color:var(--onpru)}
-.seghint{font-size:12.5px;color:var(--mut);margin:-4px 0 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--gSensI);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{min-height:36px;font:600 13.5px var(--sans);border:0;background:transparent;color:var(--gSensI);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gSensI);color:#fff}
+.seghint{font-size:12.5px;color:var(--mut);margin:-3px 0 0}
 
-/* quadrant grid */
-.outs{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;min-height:0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0}
-.lside{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
-.panel{display:flex;flex-direction:column;padding:12px 16px 12px;overflow:hidden}
-.ph{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
-.ph>div{flex:1}
+/* outputs */
+.outs{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0}
+.kpis{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;border-top:4px solid var(--pru)}
+.kpi.main{border-top-color:var(--car)}
+.kpi .v{font:600 24px/1.1 var(--mono);letter-spacing:-0.02em}
+.kpi.main .v{color:var(--car)}
+.kpi .l{font-size:12.5px;font-weight:600;margin-top:2px;line-height:1.25}
+.kpi .d{font-size:11.5px;color:var(--mut);line-height:1.25}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:4px;vertical-align:1px}
+.chip.ok{background:#dff3f0;color:#1d7a6f}.chip.lo,.chip.hi{background:#fdebd9;color:#a8600f}
+.panel{display:flex;flex-direction:column;padding:10px 16px 12px;overflow:hidden}
+.ph h2{margin:0;font-size:15.5px;font-weight:700}
+.ph p{margin:1px 0 4px;font-size:12.5px;color:var(--mut)}
 .plot{position:relative;flex:1;min-height:0}
 .plot svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:var(--sans);overflow:visible}
-.keyrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.keyrow{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--mut);margin-top:6px}
 .keyrow .sw{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}
 .keyrow .sw.dash{border-top-style:dashed}
 .keyrow .bx{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
-
-/* maze */
-#stat{font-size:13.5px;min-height:20px;color:var(--ink);background:var(--soft);border-radius:8px;padding:5px 10px;margin-bottom:6px}
+.p-map{grid-column:1;grid-row:2}.p-crv{grid-column:1;grid-row:3}
+.p-how{grid-column:2;grid-row:1}
+.p-maze{grid-column:2;grid-row:2/4}
+.how{margin:0;padding:10px 14px;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12.5px;line-height:1.3;height:100%;align-content:center}
+.how li{display:grid;grid-template-columns:20px 1fr;gap:7px;align-items:start}
+.how li span{width:20px;height:20px;border-radius:50%;background:var(--pru);color:#fff;font:600 11px var(--mono);display:grid;place-items:center}
+#stat{font-size:13.5px;min-height:20px;background:var(--soft);border-radius:8px;padding:5px 10px;margin-bottom:8px}
 #stat b{color:var(--car)}
 .cw{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
-#mz{height:100%;max-width:100%;aspect-ratio:1;border-radius:8px;display:block}
-.pbar{display:inline-block;width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,#c1121f,#f4a261,#faf0c8,#bddcf5,#78aadc);vertical-align:-1px;margin:0 6px}
+#mz{max-height:100%;max-width:100%;aspect-ratio:1;border-radius:10px;display:block;width:100%;height:auto}
+.pbar{display:inline-block;width:80px;height:10px;border-radius:5px;background:linear-gradient(90deg,#c1121f,#f4a261,#faf0c8,#bddcf5,#78aadc);vertical-align:-1px;margin:0 6px}
+.credit{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.credit b{color:var(--ink)}.credit a{color:var(--pru)}
 
-/* section labels */
-.sec{display:flex;align-items:center;gap:10px;padding:2px 2px 0}
-.pill{font:700 12px var(--sans);letter-spacing:.12em;padding:5px 11px;border-radius:7px;color:#fff;flex:none}
-.pill.in{background:var(--pru)}.pill.out{background:var(--car)}
-.sec span{font-size:13.5px;color:var(--mut)}
-.sec .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--mono);color:#fff;flex:none}
-.controls{border-top:5px solid var(--pru)}
-.outs .card{border-top:5px solid var(--car)}
-.outs .card.guide{border-top:5px solid var(--line)}
-.ph .src{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--car);text-transform:uppercase;white-space:nowrap;padding-top:2px}
-/* results */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:10px 12px}
-.kpi .src{font-size:11px;color:var(--mut);margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
-.kpi{background:var(--soft);border-radius:12px;padding:8px 12px;border:1px solid var(--line)}
-.kpi .v{font:600 30px/1.05 var(--mono);letter-spacing:-0.02em}
-.kpi.main .v{color:var(--car)}
-.kpi .l{font-size:13px;font-weight:600;margin-top:4px}
-.kpi .d{font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
-.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:6px;letter-spacing:0.02em}
-.chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.chip.lo,.chip.hi{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
-.how{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow:auto}
-.how li{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:13px;line-height:1.4;color:var(--ink)}
-.how li span{width:24px;height:24px;border-radius:50%;background:var(--pru);color:var(--onpru);font:600 12px var(--mono);display:grid;place-items:center}
-.how li em{font-style:normal;color:var(--mut)}
-.credit{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:12px;color:var(--mut)}
-.credit b{color:var(--ink);font-weight:600}
-.credit a{color:var(--pru)}
-
-@media(max-width:899px){.app{height:auto}main{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.panel{min-height:420px}.kpi .v{font-size:22px}.controls{overflow:visible}}
+@media(max-width:899px){.app{height:auto}main{grid-template-columns:minmax(0,1fr);gap:18px}.divider{display:none}
+ .outs{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.outs>*{grid-column:1!important;grid-row:auto!important}
+ .kpis{grid-template-columns:1fr 1fr}.panel{min-height:400px}.p-how{min-height:0}.how{grid-template-columns:1fr}.controls{overflow:visible;padding:0}}
 </style></head><body>
 <div class="app">
 <header>
  <a class="brand" href="https://github.com/adityabhaskar89/chemomaze" aria-label="Droplet Maze Designer, designed by Aditya Bhaskar">
-  <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b4f8a"/><stop offset="1" stop-color="#062a4a"/></linearGradient></defs>
-   <rect x="1" y="1" width="46" height="46" rx="12" fill="url(#lg1)"/>
-   <path d="M9 39V9h14M31 9h8v12M39 29v10H17M17 31V17h14v8" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-   <text x="24" y="31" text-anchor="middle" font-family="IBM Plex Sans,system-ui,sans-serif" font-weight="700" font-size="17" fill="#fff" letter-spacing="-0.5">AB</text>
-   <circle cx="38" cy="38" r="4.2" fill="#ff8c00" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="6" height="6" rx="1.5" fill="#c1121f"/></svg>
+  <span class="mark" id="logo"><img src="data:image/jpeg;base64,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" alt="Aditya Bhaskar"></span>
   <div><h1>Droplet Maze Designer</h1><small>Designed by <b>Aditya Bhaskar</b></small></div>
  </a>
- <span class="tag">An oil droplet carrying 2-hexyldecanoic acid follows the pH gradient from an acid gel through a KOH-filled maze. Set the chemistry on the left and see whether the droplet finds the shortest route.</span>
- <div class="btns"><span style="align-self:center;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--mut)">SIMULATE</span>
+ <span class="tag">A chemotactic oil droplet follows the pH gradient from an acid gel to solve a maze.</span>
+ <div class="btns">
   <button type="button" id="go"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Release droplet</button>
   <button type="button" id="many" class="alt"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="5" r="2" fill="currentColor"/><circle cx="11" cy="4" r="2" fill="currentColor"/><circle cx="7" cy="11" r="2" fill="currentColor"/><circle cx="13" cy="11" r="2" fill="currentColor"/></svg>Run 100 droplets</button>
   <button type="button" id="nm" class="alt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>New maze</button>
  </div>
 </header>
 <main>
-<div class="lside">
-<div class="sec"><span class="n" style="background:var(--pru)">1</span><b class="pill in">INPUTS</b><span>What you set: the chemistry of the experiment</span></div>
-<aside class="card controls" aria-label="Inputs">
- <p class="sub" style="margin:0">Drag a slider or type a value. Every output on the right updates instantly.</p>
- <div class="groups">
- <fieldset><legend>Base filling the maze</legend>
-  <div class="f"><label for="vbr">KOH volume (µL)</label><input type="range" id="vbr" min="50" max="500" step="10"><input class="num" type="number" id="vb" min="10" max="2000" step="10"><div class="hint">Base solution filling the channels. The more base, the more acid the gel must supply before the gradient reaches the far corner.</div></div>
-  <div class="f"><label for="pbr">KOH pH</label><input type="range" id="pbr" min="11" max="13" step="0.05"><input class="num" type="number" id="pb" min="10" max="14" step="0.05"><div class="hint">Sets the hydroxide concentration (pH 12 is 10 mM). One pH unit changes the base inventory tenfold.</div></div>
- </fieldset>
- <fieldset><legend>Acid gel at the exit</legend>
-  <div class="f"><label for="vgr">Gel volume (µL)</label><input type="range" id="vgr" min="0.5" max="40" step="0.5"><input class="num" type="number" id="vg" min="0.1" max="500" step="0.5"><div class="hint">Volume of the HCl-soaked agarose gel. This is the easiest knob to tune in the lab.</div></div>
-  <div class="f"><label for="car">HCl in the gel (mM)</label><input type="range" id="car" min="10" max="200" step="1"><input class="num" type="number" id="ca" min="1" max="2000" step="1"><div class="hint">Acid loaded in the gel. Gel volume times this concentration is the acid inventory.</div></div>
- </fieldset>
- <fieldset><legend>Surfactant sensor</legend>
-  <div class="seg" role="group" aria-label="sensor type"><button type="button" id="bEq">Equilibrium (pKa)</button><button type="button" id="bKin">Kinetic (η)</button></div>
-  <p class="seghint" id="segHint"></p>
-  <div class="f" id="eqBox"><label for="pkr">Apparent pKa at the interface</label><input type="range" id="pkr" min="5" max="11" step="0.1"><input class="num" type="number" id="pk" min="5" max="11" step="0.1"><div class="hint">pH at which half the surfactant is protonated. The droplet senses pH best within about one unit of this value.</div></div>
-  <div class="f" id="kinBox"><label for="etr">Deprotonation gain η</label><input type="range" id="etr" min="-2.22" max="-1.02" step="0.01"><input class="num" type="number" id="et" min="0.006" max="0.096" step="0.001"><div class="hint">Fraction of surfactant deprotonated by hydroxide during one surface-flow pass. The reported KOH fills give 0.024 to 0.048.</div></div>
- </fieldset>
- <fieldset><legend>Noise and playback</legend>
-  <div class="f"><label for="sgr">Sensing noise, σ<sub>r</sub></label><input type="range" id="sgr" min="-5" max="-1" step="0.05"><output class="num" id="sg"></output><div class="hint">Random error in the signal the droplet compares at each junction, relative to the signal range. Lower means a cleaner sensor.</div></div>
-  <div class="f"><label for="spd">Animation speed</label><input type="range" id="spd" min="1" max="10" step="1" value="4"><output class="num" id="spo">4</output><div class="hint">Playback speed of the droplet only. It does not change the chemistry.</div></div>
- </fieldset>
- </div>
-</aside>
+<div class="col">
+ <div class="sec"><b class="pill in">INPUTS</b><span>Set the chemistry</span></div>
+ <aside class="controls" aria-label="Inputs">
+  <div class="grp g1"><h3><i></i>Base in the maze</h3>
+   <div class="f"><label for="vbr">KOH volume (µL)</label><input type="range" id="vbr" min="50" max="500" step="10"><input class="num" type="number" id="vb" min="10" max="2000" step="10"><div class="hint">More base means the acid must travel further to win.</div></div>
+   <div class="f"><label for="pbr">KOH pH</label><input type="range" id="pbr" min="11" max="13" step="0.05"><input class="num" type="number" id="pb" min="10" max="14" step="0.05"><div class="hint">One pH unit changes the base tenfold (pH 12 = 10 mM).</div></div>
+  </div>
+  <div class="grp g2"><h3><i></i>Acid gel at the exit</h3>
+   <div class="f"><label for="vgr">Gel volume (µL)</label><input type="range" id="vgr" min="0.5" max="40" step="0.5"><input class="num" type="number" id="vg" min="0.1" max="500" step="0.5"><div class="hint">The easiest knob to tune in the lab.</div></div>
+   <div class="f"><label for="car">HCl in the gel (mM)</label><input type="range" id="car" min="10" max="200" step="1"><input class="num" type="number" id="ca" min="1" max="2000" step="1"><div class="hint">Volume × concentration = acid supply.</div></div>
+  </div>
+  <div class="grp g3"><h3><i></i>Surfactant sensor</h3>
+   <div class="seg" role="group" aria-label="sensor type"><button type="button" id="bEq">Equilibrium (pKa)</button><button type="button" id="bKin">Kinetic (η)</button></div>
+   <p class="seghint" id="segHint"></p>
+   <div class="f" id="eqBox"><label for="pkr">Interfacial pKa</label><input type="range" id="pkr" min="5" max="11" step="0.1"><input class="num" type="number" id="pk" min="5" max="11" step="0.1"><div class="hint">The droplet senses pH best within about one unit of this.</div></div>
+   <div class="f" id="kinBox"><label for="etr">Deprotonation gain η</label><input type="range" id="etr" min="-2.22" max="-1.02" step="0.01"><input class="num" type="number" id="et" min="0.006" max="0.096" step="0.001"><div class="hint">Reported KOH fills give 0.024 to 0.048.</div></div>
+  </div>
+  <div class="grp g4"><h3><i></i>Noise and playback</h3>
+   <div class="f"><label for="sgr">Sensing noise, σ<sub>r</sub></label><input type="range" id="sgr" min="-5" max="-1" step="0.05"><output class="num" id="sg"></output><div class="hint">Error in the signal compared at each junction.</div></div>
+   <div class="f"><label for="spd">Animation speed</label><input type="range" id="spd" min="1" max="10" step="1" value="4"><output class="num" id="spo">4</output><div class="hint">Playback only; does not change the chemistry.</div></div>
+  </div>
+ </aside>
 </div>
-
-<section class="outs">
-<div class="sec"><span class="n" style="background:var(--car)">2</span><b class="pill out">OUTPUTS</b><span>What you get: predictions and a simulated droplet for your inputs</span></div>
-<div class="card kpis" style="border-top:5px solid var(--car)" aria-label="Key outputs">
- <div class="kpi main"><div class="v" id="oP">-</div><div class="l">Chance of shortest route</div><div class="d">predicted from the design map</div></div>
- <div class="kpi"><div class="v" id="oR">-</div><div class="l">Acid-to-base ratio, r</div><div class="d" id="oRd">acid in gel over base in maze</div><span class="chip" id="oRc"></span></div>
- <div class="kpi"><div class="v" id="oV">-</div><div class="l">Recommended gel volume</div><div class="d" id="oVd">at this HCl, KOH and noise</div></div>
- <div class="kpi"><div class="v" id="oS">-</div><div class="l">Simulated in this maze</div><div class="d" id="oSd">press "Run 100 droplets"</div></div>
+<div class="divider" aria-hidden="true"></div>
+<div class="col">
+ <div class="sec"><b class="pill out">OUTPUTS</b><span>Predictions for your inputs</span></div>
+ <section class="outs">
+  <div class="kpis" aria-label="Key outputs">
+   <div class="kpi main"><div class="v" id="oP">-</div><div class="l">Chance of shortest route</div><div class="d">from the design map</div></div>
+   <div class="kpi"><div class="v" id="oR">-</div><div class="l">Acid-to-base ratio r</div><div class="d"><span id="oRd"></span><span class="chip" id="oRc"></span></div></div>
+   <div class="kpi"><div class="v" id="oV">-</div><div class="l">Recommended gel</div><div class="d" id="oVd"></div></div>
+   <div class="kpi"><div class="v" id="oS">-</div><div class="l">Simulated success</div><div class="d" id="oSd"></div></div>
+  </div>
+  <article class="card p-how" aria-label="How it works">
+   <ol class="how">
+    <li><span>1</span><div><b>Acid vs base.</b> Gel acid is neutralized by KOH, so pH maps distance to the exit.</div></li>
+    <li><span>2</span><div><b>Sensing.</b> The surfactant reads pH; Marangoni flow pulls the droplet toward acid.</div></li>
+    <li><span>3</span><div><b>Decisions.</b> At each junction it takes the stronger signal, blurred by noise.</div></li>
+    <li><span>4</span><div><b>Rule.</b> Keep r in the green window on the map.</div></li>
+   </ol>
+  </article>
+  <article class="card panel p-map" aria-label="Design map">
+   <div class="ph"><h2>Design map</h2><p>Predicted chance of the shortest route at your noise level; red frame = your design.</p></div>
+   <div class="plot" id="mapBox"><svg id="map" role="img" aria-label="heat map of predicted success"></svg></div>
+  </article>
+  <article class="card panel p-crv" aria-label="Success against noise">
+   <div class="ph"><h2>Success against noise</h2><p>How a noisier sensor loses the shortest route.</p></div>
+   <div class="plot" id="crvBox"><svg id="crv" role="img" aria-label="success against noise"></svg></div>
+   <div class="keyrow"><span><span class="sw" style="border-color:var(--pru)"></span>your ratio</span><span><span class="sw dash" style="border-color:var(--ok)"></span>best ratio</span><span><span class="sw dash" style="border-color:var(--car);width:0;height:14px;border-top:0;border-left:2px dashed var(--car);vertical-align:-2px"></span>your noise</span></div>
+  </article>
+  <article class="card panel p-maze" aria-label="Simulated maze">
+   <div class="ph"><h2>Simulated maze</h2><p>Color is the local pH; the droplet starts bottom right.</p></div>
+   <div id="stat">Press "Release droplet".</div>
+   <div class="cw"><canvas id="mz" width="720" height="720" aria-label="maze with acid gel, pH field and droplet"></canvas></div>
+   <div class="keyrow"><span><span id="lo">pH</span><span class="pbar"></span><span id="hi">pH</span></span><span><span class="bx" style="background:#c1121f"></span>acid gel</span><span><span class="bx" style="background:#ff8c00;border-radius:50%"></span>droplet</span><span><span class="sw dash" style="border-color:#1d4e89"></span>shortest route</span></div>
+   <div class="credit"><span>Designed by <b>Aditya Bhaskar</b> · experiment: Lagzi et al., <i>JACS</i> 2010</span><a href="https://github.com/adityabhaskar89/chemomaze">GitHub</a></div>
+  </article>
+ </section>
 </div>
-<section class="grid">
- <article class="card panel" aria-label="Maze">
-  <div class="ph"><div><h2>Simulated maze</h2><p>Color is the pH in each channel; the droplet starts bottom right.</p></div></div>
-  <div id="stat">Press "Release droplet".</div>
-  <div class="cw"><canvas id="mz" width="720" height="720" aria-label="maze with acid gel, pH field and droplet"></canvas></div>
-  <div class="keyrow"><span><span id="lo">pH</span><span class="pbar"></span><span id="hi">pH</span></span><span><span class="bx" style="background:#c1121f"></span>acid gel</span><span><span class="bx" style="background:#ff8c00;border-radius:50%"></span>droplet and its path</span><span><span class="sw dash" style="border-color:#0b4f8a"></span>shortest route</span></div>
- </article>
-
- <article class="card panel" aria-label="Design map">
-  <div class="ph"><div><h2>Design map</h2><p id="mapSub">Predicted chance of the shortest route for every acid-to-base ratio and sensor setting, at your noise level. The red frame marks your design.</p></div></div>
-  <div class="plot" id="mapBox"><svg id="map" role="img" aria-label="heat map of predicted success"></svg></div>
- </article>
-
- <article class="card panel" aria-label="Success against noise">
-  <div class="ph"><div><h2>Success against noise</h2><p>How quickly a noisier sensor loses the shortest route, for your chemistry.</p></div></div>
-  <div class="plot" id="crvBox"><svg id="crv" role="img" aria-label="success against noise"></svg></div>
-  <div class="keyrow"><span><span class="sw" style="border-color:var(--pru)"></span>your acid-to-base ratio</span><span><span class="sw dash" style="border-color:var(--ok)"></span>best ratio at each noise level</span><span><span class="sw dash" style="border-color:var(--car);width:0;height:14px;border-top:0;border-left:2px dashed var(--car);vertical-align:-2px"></span>your noise level</span></div>
- </article>
-
- <article class="card panel guide" aria-label="How it works">
-  <div class="ph"><div><h2>How it works</h2><p>The chemistry behind the outputs.</p></div></div>
-  <ol class="how">
-   <li><span>1</span><div><b>Acid spreads, base resists.</b> <em>Acid leaks from the gel and is neutralized by the KOH, so the pH in each channel records how far it is from the gel along the maze.</em></div></li>
-   <li><span>2</span><div><b>The surfactant reads the pH.</b> <em>Protonated surfactant raises the oil-water tension; the droplet is pulled toward the more acidic side by the Marangoni flow.</em></div></li>
-   <li><span>3</span><div><b>Every junction is a decision.</b> <em>The droplet takes the branch with the stronger sensed signal, blurred by the noise. Too little acid gives no signal far away; too much floods the maze.</em></div></li>
-   <li><span>4</span><div><b>Design rule.</b> <em>Set the gel volume so r sits in the green window on the map; the "Recommended gel volume" output does this for your KOH and HCl.</em></div></li>
-  </ol>
-  <div class="credit"><span>Designed by <b>Aditya Bhaskar</b> · experiment: Lagzi et al., <i>J. Am. Chem. Soc.</i> 2010</span><a href="https://github.com/adityabhaskar89/chemomaze">Code on GitHub</a></div>
- </article>
-</section>
-</section>
 </main>
 </div>
 <script>
@@ -281,7 +263,7 @@ function draw(t,path,upto){const W=cv.width,c=W/NZ;cx.clearRect(0,0,W,W);const u
  let lo=14,hi=0;for(let i=1;i<NZ*NZ;i++){const p=pHof(u[i]);if(p<lo)lo=p;if(p>hi)hi=p}PLO=lo;PHI=Math.max(hi,lo+0.05);$('lo').textContent='pH '+PLO.toFixed(1);$('hi').textContent='pH '+PHI.toFixed(1);
  for(let i=0;i<NZ*NZ;i++){const r=Math.floor(i/NZ),q=i%NZ;cx.fillStyle=pcol(pHof(u[i]));cx.fillRect(q*c,r*c,c+0.5,c+0.5)}
  const ctr=i=>[(i%NZ+0.5)*c,(Math.floor(i/NZ)+0.5)*c];
- cx.setLineDash([8,7]);cx.lineWidth=3;cx.strokeStyle='rgba(11,79,138,0.95)';cx.beginPath();route.forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();cx.setLineDash([]);
+ cx.setLineDash([8,7]);cx.lineWidth=3;cx.strokeStyle='rgba(29,78,137,0.95)';cx.beginPath();route.forEach((i,k)=>{const[x,y]=ctr(i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();cx.setLineDash([]);
  cx.strokeStyle='#0f1726';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();
  for(let i=0;i<NZ*NZ;i++){const r=Math.floor(i/NZ),q=i%NZ;if(q<NZ-1&&!adj[i].includes(i+1)){cx.moveTo((q+1)*c,r*c);cx.lineTo((q+1)*c,(r+1)*c)}if(r<NZ-1&&!adj[i].includes(i+NZ)){cx.moveTo(q*c,(r+1)*c);cx.lineTo((q+1)*c,(r+1)*c)}}
  cx.rect(3,3,W-6,W-6);cx.stroke();
@@ -295,18 +277,18 @@ function release(){if(anim)cancelAnimationFrame(anim);if(simT){clearTimeout(simT
   if(k<p.length-1)anim=requestAnimationFrame(step);else{const ok=p[p.length-1]===0;$('stat').innerHTML=ok?(isOpt(p)?`<b>Shortest route found</b> in ${p.length-1} moves.`:`Reached the gel in ${p.length-1} moves; the shortest route is ${route.length-1}.`):`<b>Lost:</b> the droplet did not reach the gel in time.`}};
  $('stat').textContent='Droplet moving...';step()}
 function many(){if(simT){clearTimeout(simT);simT=null;buildField()}let o=0,r=0;for(let k=0;k<100;k++){const p=walk();if(p[p.length-1]===0)r++;if(isOpt(p))o++}
- $('stat').innerHTML=`<b>${o} of 100</b> droplets took the shortest route in this maze; ${r} reached the gel.`;$('oS').textContent=o+'%';$('oSd').textContent=`of 100 droplets took the shortest route`;draw(T0,null,0)}
-function resetSim(){$('oS').textContent='-';$('oSd').textContent='press "Run 100 droplets" above';if(anim)cancelAnimationFrame(anim);buildField();draw(T0,null,0);$('stat').textContent='Press "Release droplet" to watch one droplet, or "Run 100 droplets" for a tally.'}
+ $('stat').innerHTML=`<b>${o} of 100</b> droplets took the shortest route in this maze; ${r} reached the gel.`;$('oS').textContent=o+'%';$('oSd').textContent=`shortest route, 100 runs`;draw(T0,null,0)}
+function resetSim(){$('oS').textContent='-';$('oSd').textContent='press Run 100 droplets';if(anim)cancelAnimationFrame(anim);buildField();draw(T0,null,0);$('stat').textContent='Press "Release droplet" to watch one droplet, or "Run 100 droplets" for a tally.'}
 let simT=null;
 function update(){const r=ratio(),s=sig(),rc=clampR(r);
  $('oP').textContent=Math.round(P(rc,s)*100)+'%';$('oR').textContent=r<0.1?r.toFixed(3):r.toFixed(2);
- const[w0,w1]=WIN[S.mode],ch=$('oRc');if(r<w0){ch.className='chip lo';ch.textContent='too little acid'}else if(r>w1){ch.className='chip hi';ch.textContent='too much acid'}else{ch.className='chip ok';ch.textContent='inside best window'}
- $('oRd').textContent=`best window ${w0} to ${w1} for this sensor`;
+ const[w0,w1]=WIN[S.mode],ch=$('oRc');if(r<w0){ch.className='chip lo';ch.textContent='low'}else if(r>w1){ch.className='chip hi';ch.textContent='high'}else{ch.className='chip ok';ch.textContent='in window'}
+ $('oRd').textContent=`best window ${w0} to ${w1}`;
  const[best]=bestR(s);const vg=best*Math.pow(10,S.pb-14)*1e3*S.vb/S.ca;$('oV').textContent=(vg<10?vg.toFixed(1):vg.toFixed(0))+' µL';
- $('oVd').textContent=`gives r = ${best.toFixed(2)}; your input is ${S.vg} µL`;
+ $('oVd').textContent=`r = ${best.toFixed(2)}; you set ${S.vg} µL`;
  $('sg').textContent=s.toExponential(1);$('spo').textContent=$('spd').value;
  $('bEq').setAttribute('aria-pressed',S.mode==='eq');$('bKin').setAttribute('aria-pressed',S.mode==='kin');$('eqBox').hidden=S.mode!=='eq';$('kinBox').hidden=S.mode!=='kin';
- $('segHint').textContent=S.mode==='eq'?'Equilibrium: the surfactant settles to its protonation balance at the local pH.':'Kinetic: the response is set by how fast hydroxide deprotonates the surfactant.';
+ $('segHint').textContent=S.mode==='eq'?'Response set by the surfactant protonation balance.':'Response set by how fast hydroxide deprotonates the surfactant.';
  drawMap();drawCrv();clearTimeout(simT);simT=setTimeout(()=>{simT=null;resetSim()},200);try{localStorage.setItem('dmd',JSON.stringify(S))}catch(e){}}
 const pairs=[['vb','vbr',v=>v,v=>v],['pb','pbr',v=>v,v=>v],['vg','vgr',v=>v,v=>v],['ca','car',v=>v,v=>v],['pk','pkr',v=>v,v=>v],['et','etr',v=>Math.pow(10,v),v=>Math.log10(v)]];
 pairs.forEach(([n,rg,fR,tR])=>{const a=$(n),b=$(rg);a.value=S[n];b.value=tR(S[n]);
@@ -318,7 +300,7 @@ $('bEq').addEventListener('click',()=>{S.mode='eq';update()});$('bKin').addEvent
 $('go').addEventListener('click',release);$('many').addEventListener('click',many);$('nm').addEventListener('click',()=>{makeMaze();resetSim()});
 const ro=new ResizeObserver(()=>{drawMap();drawCrv()});ro.observe($('mapBox'));ro.observe($('crvBox'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawMap();drawCrv()});
-const app=document.querySelector('.app'),DW=1760,DH=1075;
+const app=document.querySelector('.app'),DW=1760,DH=1000;
 function fit(){const de=document.documentElement;if(innerWidth<900){de.style.zoom='';app.style.height='';return}const f=Math.min(1,innerHeight/DH,innerWidth/DW);de.style.zoom=f;app.style.height=(innerHeight/f)+'px'}
 addEventListener('resize',()=>{fit();drawMap();drawCrv()});fit();
 makeMaze();update();

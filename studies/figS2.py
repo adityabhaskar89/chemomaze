@@ -11,4 +11,4 @@ for a,lg in ((ax[0],False),(ax[1],True)):
     if lg: a.set_xscale('log'); a.set_xlim(3e-3,1.5); a.set_xlabel('HDA concentration, $c$ (mM), logarithmic axis')
     else: a.set_xlabel('HDA concentration, $c$ (mM)'); a.legend(fontsize=6,frameon=False,loc='lower right')
 ax[0].set_title('(a)',loc='left',fontsize=8); ax[1].set_title('(b)',loc='left',fontsize=8)
-fig.savefig('figS2.png',dpi=300)
+fig.savefig('figS2.png',dpi=600)

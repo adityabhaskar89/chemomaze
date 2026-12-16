@@ -26,4 +26,4 @@ for off,d,c,lab in ((-0.18,E,'#c1121f','equilibrium sensor'),(0.18,K,'#0b4f8a','
     a.barh(y+off,s1,height=0.34,color=c,label=lab+', first-order index')
 a.set_yticks(y); a.set_yticklabels(names); a.invert_yaxis(); a.set_xlim(0,0.85)
 a.set_xlabel('share of the variance of $P_\\mathrm{opt}$ (Sobol index)'); a.legend(fontsize=5.8,frameon=False,loc='lower center',bbox_to_anchor=(0.45,1.02),ncol=2); a.set_title('(b)',loc='left',fontsize=8,pad=26)
-fig.savefig('fig11.png',dpi=300)
+fig.savefig('fig11.png',dpi=600)

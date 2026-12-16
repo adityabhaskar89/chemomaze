@@ -48,4 +48,4 @@ from scipy.stats import norm
 tm=np.array(dt_['terms']); a.semilogx(ss,[np.prod(norm.cdf(tm/(np.sqrt(2)*dt_['c']*x))) for x in ss],'--',color='#6baed6',lw=1.1,label=f"eqn (16), noise\nscaled by {dt_['c']:.2f}")
 a.set_xlabel('relative noise per rim sample, $\\sigma_\\mathrm{r}$'); a.set_ylabel('probability of shortest route, $P_\\mathrm{opt}$'); a.set_ylim(-0.02,1.02)
 a.legend(fontsize=6,frameon=False,loc='lower left',bbox_to_anchor=(0,0.08)); a.set_title('(d)',loc='left',fontsize=8)
-fig.savefig('fig10.png',dpi=300)
+fig.savefig('fig10.png',dpi=600)

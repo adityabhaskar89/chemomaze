@@ -86,4 +86,4 @@ for k,(t1,t2,c) in enumerate(boxes):
     if k<len(boxes)-1: cx.add_patch(FancyArrowPatch((5,y0),(5,y0-gap),arrowstyle='-|>',mutation_scale=7,color='0.25',lw=0.9))
     y=y0-gap
 fig.text(0.67,0.95,'(c)',fontsize=9,fontweight='bold')
-fig.savefig('fig1_schematic.png',dpi=300)
+fig.savefig('fig1_schematic.png',dpi=600)

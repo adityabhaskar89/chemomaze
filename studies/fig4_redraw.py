@@ -23,4 +23,4 @@ for a,l in zip(ax,'abc'):
     a.set_xlabel('sensing noise, $\\sigma$ (pH units)'); a.text(0,1.03,f'({l})',transform=a.transAxes,fontsize=9,fontweight='bold')
 h,lab=ax[0].get_legend_handles_labels()
 fig.legend(h,lab,loc='outside upper center',ncol=8,fontsize=6.5,frameon=False,handlelength=1.6,columnspacing=1.0)
-fig.savefig('fig4.png',dpi=300)
+fig.savefig('fig4.png',dpi=600)

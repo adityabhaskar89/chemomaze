@@ -42,6 +42,9 @@ predict_success(r, sigma_r=4.6e-3, pKa=9)                                    # s
 | `fig3_redraw.py` | Fig. 3, the example maze, pH field, route and trajectory (`data/fig3_digitized_maze.json`) | seconds |
 | `fig4_redraw.py` | Fig. 4, redrawn from the digitized curves of the original runs (`data/fig4_*`) | seconds |
 | `fig6_redraw.py` | Fig. 6, release-time dependence (`data/fig6_digitized.json`) | seconds |
+| `drive6.py eq` / `drive6.py kin` | Fig. 12(a,b): success over inventory ratio and noise, 120 mazes per cell (`data/res6_*.json`) | about 1 min each |
+| `fig12_stats.py` | Fig. 12(c,d): maze-level bootstrap of the optimum and parity of eqn (16) (`data/fig12_summary.json`) | seconds |
+| `fig12.py` | Fig. 12 | seconds |
 | `drive2.py`, `fig7.py` | Section 6.6, Fig. 7 | ~20 min |
 | `drive3.py`, `fig8.py` | Section 6.7, Fig. 8 | ~1 h |
 | `drive4.py`, `fig9.py`, `fig_s1.py` | Section 6.8, Fig. 9, Tables S2-S3, Fig. S1 | ~1.5 h |

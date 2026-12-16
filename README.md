@@ -39,7 +39,9 @@ predict_success(r, sigma_r=4.6e-3, pKa=9)                                    # s
 | `fig1_schematic.py` | Fig. 1 (schematic) | seconds |
 | `python -m chemomaze.graph_sim <n>` | Table 2, Figs 4-5 | minutes per n |
 | `fig2_fig5.py` | Figs 2 and 5 | seconds |
+| `fig3_redraw.py` | Fig. 3, the example maze, pH field, route and trajectory (`data/fig3_digitized_maze.json`) | seconds |
 | `fig4_redraw.py` | Fig. 4, redrawn from the digitized curves of the original runs (`data/fig4_*`) | seconds |
+| `fig6_redraw.py` | Fig. 6, release-time dependence (`data/fig6_digitized.json`) | seconds |
 | `drive2.py`, `fig7.py` | Section 6.6, Fig. 7 | ~20 min |
 | `drive3.py`, `fig8.py` | Section 6.7, Fig. 8 | ~1 h |
 | `drive4.py`, `fig9.py`, `fig_s1.py` | Section 6.8, Fig. 9, Tables S2-S3, Fig. S1 | ~1.5 h |

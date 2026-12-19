@@ -1,0 +1,53 @@
+{
+ "table5": [
+  {
+   "system": "Camphor disk, shorter of two paths",
+   "source": "Khatun et al. 2024",
+   "p": 0.8,
+   "snr": 1.19,
+   "info_bit": 0.28,
+   "p17": 0.023
+  },
+  {
+   "system": "Pentanol disk, shorter of two paths",
+   "source": "Khatun et al. 2024",
+   "p": 0.88,
+   "snr": 1.66,
+   "info_bit": 0.47,
+   "p17": 0.114
+  },
+  {
+   "system": "Echolocating droplet, open branch",
+   "source": "Mukhopadhyay et al. 2026",
+   "p": 0.8,
+   "snr": 1.19,
+   "info_bit": 0.28,
+   "p17": 0.023
+  },
+  {
+   "system": "Micellar swimmer, branch without recent trail",
+   "source": "Jin et al. 2017 (anticorrelation -0.8)",
+   "p": 0.9,
+   "snr": 1.81,
+   "info_bit": 0.53,
+   "p17": 0.167
+  }
+ ],
+ "three_path": {
+  "camphor": {
+   "snr": 1.19,
+   "predicted_lower": 0.687,
+   "upper": 0.8,
+   "observed": 0.68,
+   "runs_for_one_se": 4204
+  },
+  "pentanol": {
+   "snr": 1.66,
+   "predicted_lower": 0.802,
+   "upper": 0.88,
+   "observed": 0.74,
+   "runs_for_one_se": 41
+  }
+ },
+ "fano_ceiling_J17_p08": 0.337
+}
